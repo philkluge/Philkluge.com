@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>If Games API</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 18mm 16mm;
+    }
+
+    :root {
+      --bg-page: #f4f7fa;
+      --bg-card: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #52606d;
+      --primary: #0f3d5e;
+      --accent: #2680c2;
+      --border: #d9e2ec;
+      --surface-soft: #f0f4f8;
+      --code-bg: #102a43;
+      --code-fg: #f0f4f8;
+      --info-bg: #f0f7fc;
+      --warn-border: #d9822b;
+      --warn-bg: #fdf6ee;
+      --danger: #ba2525;
+      --igdb-bg: #e8e1fb;
+      --igdb-fg: #4c2d9b;
+      --steam-bg: #dcebf7;
+      --steam-fg: #1b4f7a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "DejaVu Sans", Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.55;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      margin: 0;
+      padding: 28px 20px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      padding: 36px 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 61, 94, 0.06);
+    }
+
+    h1 {
+      font-size: 22pt;
+      line-height: 1.2;
+      margin: 0 0 6px;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .sub {
+      color: var(--text-muted);
+      margin: 0 0 24px;
+      font-size: 10.5pt;
+    }
+
+    h2 {
+      font-size: 13pt;
+      color: var(--primary);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 5px;
+      margin: 26px 0 12px;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      color: var(--text-main);
+      margin: 16px 0 8px;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 0 0 5px;
+    }
+
+    code {
+      font-family: "DejaVu Sans Mono", monospace;
+      font-size: 8.8pt;
+      background: var(--surface-soft);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      color: #0b2545;
+    }
+
+    pre {
+      font-family: "DejaVu Sans Mono", monospace;
+      font-size: 8.8pt;
+      line-height: 1.5;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 0 0 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    pre .c {
+      color: #9fb3c8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 14px;
+      break-inside: avoid;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-soft);
+      font-size: 9pt;
+      font-weight: 700;
+      color: #334e68;
+    }
+
+    tbody tr:hover td {
+      background-color: #fafcfe;
+    }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--info-bg);
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 0 0 14px;
+      break-inside: avoid;
+    }
+
+    .warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .req {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .src {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .igdb {
+      background: var(--igdb-bg);
+      color: var(--igdb-fg);
+    }
+
+    .steam {
+      background: var(--steam-bg);
+      color: var(--steam-fg);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px 12px;
+      }
+
+      .container {
+        padding: 22px 18px;
+        border-radius: 8px;
+      }
+
+      th, td {
+        padding: 7px 8px;
+        font-size: 9pt;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .container {
+        max-width: none;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+      }
+
+      tbody tr:hover td {
+        background-color: transparent;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>If Games API</h1>
+    <p class="sub">Game metadata, store details, and availability lookup in a single JSON response.</p>
+
+    <!-- ===================================================================== -->
+    <h2>1. Overview</h2>
+    <p>Send a game's title or identifier and receive structured game data as <strong>JSON</strong>. Responses combine data from two sources:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 20%;">Source</th>
+          <th>Provided Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="src igdb">IGDB</span></td>
+          <td>Cross-platform metadata (PC, PlayStation, Xbox, Switch, and more): summary, platforms, release dates, age ratings, scores, playtimes, franchises, similar games, cover art, and trailers</td>
+        </tr>
+        <tr>
+          <td><span class="src steam">Steam</span></td>
+          <td>Available for Steam titles only: pricing, Steam user reviews, concurrent player counts, achievements, news, and system requirements</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>If a title is not available on Steam (for example, Nintendo exclusives), the response includes IGDB data only.</p>
+
+    <!-- ===================================================================== -->
+    <h2>2. Authentication</h2>
+    <div class="box">
+      <strong>API Key</strong> – A 32-character key issued by Phil Kluge.<br>
+      Requests without a valid key return HTTP <code>401</code>.
+    </div>
+
+    <!-- ===================================================================== -->
+    <h2>3. Request Structure</h2>
+    <pre>https://if-games.philkluge.com/?name=GTA+5&amp;lang=en
+<span class="c">└───────── Endpoint ──────────┘└──── Query Params ────┘</span>
+
++ Header:  X-API-Key: YOUR_KEY</pre>
+    <p>Pass your API key in the <code>X-API-Key</code> request header rather than in the URL.<br>
+    Append query parameters after <code>?</code> and separate multiple parameters with <code>&amp;</code>.</p>
+
+    <!-- ===================================================================== -->
+    <h2>4. Query Parameters</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Parameter</th>
+          <th style="width: 16%;">Required</th>
+          <th>Description</th>
+          <th style="width: 12%;">Default</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>name</code></td>
+          <td class="req">one of these</td>
+          <td>Game title, e.g., <code>GTA+5</code> or <code>Hollow+Knight</code></td>
+          <td>–</td>
+        </tr>
+        <tr>
+          <td><code>appid</code></td>
+          <td class="req">one of these</td>
+          <td>Steam AppID (digits only)</td>
+          <td>–</td>
+        </tr>
+        <tr>
+          <td><code>igdb_id</code></td>
+          <td class="req">one of these</td>
+          <td>IGDB ID (digits only) – recommended for titles not on Steam</td>
+          <td>–</td>
+        </tr>
+        <tr>
+          <td><code>platform</code></td>
+          <td>optional</td>
+          <td>Checks availability on the specified platform (see table below)</td>
+          <td>–</td>
+        </tr>
+        <tr>
+          <td><code>lang</code></td>
+          <td>optional</td>
+          <td>Language for Steam text fields: <code>en</code>, <code>de</code>, <code>fr</code>, <code>es</code>, <code>it</code>, etc.</td>
+          <td><code>de</code></td>
+        </tr>
+        <tr>
+          <td><code>cc</code></td>
+          <td>optional</td>
+          <td>Country code for pricing: <code>US</code>, <code>GB</code>, <code>DE</code>, etc.</td>
+          <td><code>DE</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Supported Values for <code>platform</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">Category</th>
+          <th>Values</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Computer</td>
+          <td><code>pc</code>, <code>mac</code>, <code>linux</code></td>
+        </tr>
+        <tr>
+          <td>PlayStation</td>
+          <td><code>ps3</code>, <code>ps4</code>, <code>ps5</code></td>
+        </tr>
+        <tr>
+          <td>Xbox</td>
+          <td><code>xbox360</code>, <code>xboxone</code>, <code>xboxseries</code></td>
+        </tr>
+        <tr>
+          <td>Nintendo</td>
+          <td><code>switch</code>, <code>switch2</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ===================================================================== -->
+    <h2>5. Key Response Fields</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 30%;">Field</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>sources</code></td>
+          <td>Data sources used for the response, e.g., <code>["igdb", "steam"]</code></td>
+        </tr>
+        <tr>
+          <td><code>name</code>, <code>alternative_names</code></td>
+          <td>Primary title and known alternate names</td>
+        </tr>
+        <tr>
+          <td><code>igdb_id</code>, <code>steam_appid</code></td>
+          <td>Game identifiers (<code>steam_appid</code> is <code>null</code> if not listed on Steam)</td>
+        </tr>
+        <tr>
+          <td><code>short_description</code></td>
+          <td>Short description from Steam (may contain HTML markup)</td>
+        </tr>
+        <tr>
+          <td><code>summary_en</code>, <code>storyline_en</code></td>
+          <td>Summary and storyline from IGDB (in English)</td>
+        </tr>
+        <tr>
+          <td><code>developers</code>, <code>publishers</code></td>
+          <td>Developers and publishers</td>
+        </tr>
+        <tr>
+          <td><code>genres</code>, <code>themes</code>, <code>game_modes</code></td>
+          <td>Genres, themes, and game modes (e.g., Single-player)</td>
+        </tr>
+        <tr>
+          <td><code>franchises</code>, <code>series</code></td>
+          <td>Franchise and game series</td>
+        </tr>
+        <tr>
+          <td><code>platforms</code></td>
+          <td>List of supported platforms</td>
+        </tr>
+        <tr>
+          <td><code>platform_available</code></td>
+          <td>Returned when <code>platform</code> is specified: <code>true</code> or <code>false</code></td>
+        </tr>
+        <tr>
+          <td><code>first_release_date</code>, <code>release_dates</code></td>
+          <td>Initial release date and platform-specific release dates</td>
+        </tr>
+        <tr>
+          <td><code>age_ratings</code></td>
+          <td>Age classifications, e.g., PEGI 18, ESRB M, USK 18</td>
+        </tr>
+        <tr>
+          <td><code>price</code></td>
+          <td>Current Steam price, including active discounts if applicable</td>
+        </tr>
+        <tr>
+          <td><code>ratings</code></td>
+          <td>User and critic scores (IGDB) as well as Metacritic scores</td>
+        </tr>
+        <tr>
+          <td><code>reviews</code></td>
+          <td>Steam review summary (e.g., "Very Positive") and review count</td>
+        </tr>
+        <tr>
+          <td><code>time_to_beat</code></td>
+          <td>Estimated completion times in hours: main story, main + extras, completionist</td>
+        </tr>
+        <tr>
+          <td><code>current_players</code></td>
+          <td>Current concurrent active players on Steam</td>
+        </tr>
+        <tr>
+          <td><code>images</code></td>
+          <td>Cover art, header image, background, screenshots, and artwork</td>
+        </tr>
+        <tr>
+          <td><code>videos</code></td>
+          <td>Trailers from Steam and YouTube</td>
+        </tr>
+        <tr>
+          <td><code>achievements</code></td>
+          <td>Steam achievements with global unlock percentages</td>
+        </tr>
+        <tr>
+          <td><code>news</code></td>
+          <td>The 5 most recent Steam news items for the game</td>
+        </tr>
+        <tr>
+          <td><code>similar_games</code></td>
+          <td>Related games (includes <code>igdb_id</code> for follow-up queries)</td>
+        </tr>
+        <tr>
+          <td><code>links</code></td>
+          <td>Links to the corresponding IGDB and Steam pages</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Fields without available data return <code>null</code> or an empty list <code>[]</code>.</p>
+
+    <!-- ===================================================================== -->
+    <h2>6. Error Codes</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">Status</th>
+          <th>Meaning</th>
+          <th style="width: 44%;">Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>200</code></td>
+          <td>Success</td>
+          <td>–</td>
+        </tr>
+        <tr>
+          <td><code>400</code></td>
+          <td>Missing or invalid parameter</td>
+          <td>Verify <code>name</code>, IDs, or <code>platform</code> values</td>
+        </tr>
+        <tr>
+          <td><code>401</code></td>
+          <td>Missing or invalid API key</td>
+          <td>Check your API key and the <code>X-API-Key</code> header</td>
+        </tr>
+        <tr>
+          <td><code>404</code></td>
+          <td>Game not found</td>
+          <td>Try an alternate title or query by ID</td>
+        </tr>
+        <tr>
+          <td><code>504</code></td>
+          <td>Upstream data source timeout</td>
+          <td>Retry the request later</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box warn">
+      <strong>Keep your API key confidential.</strong> Do not share it or include it in screenshots, chats, or public repositories.<br>
+      If your key is ever exposed, notify me immediately so it can be revoked and reissued.
+    </div>
+  </main>
+</body>
+</html>

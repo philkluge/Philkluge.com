@@ -1,184 +1,88 @@
-//V.1.0 Modern Dark
-class StarfieldRenderer {
-    constructor(canvas) {
-        this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
-        this.stars = [];
-        this.animationId = null;
-        this.isRunning = false;
+//V.2.0 Modern Dark
+// Die index.html ist für alle Themes gleich. Was dieses Theme anders anordnet,
+// baut es hier per JavaScript um - so muss die index.html nicht angepasst werden.
 
-        this.resize();
-        window.addEventListener('resize', () => this.resize());
-    }
-
-    resize() {
-        this.canvas.width  = window.innerWidth;
-        this.canvas.height = window.innerHeight;
-        this.generateStars();
-    }
-
-    generateStars() {
-        // Sparse, calm field – no twinkle, no shooting stars.
-        const count = Math.floor((this.canvas.width * this.canvas.height) / 9000);
-        this.stars = [];
-
-        for (let i = 0; i < count; i++) {
-            this.stars.push({
-                x:      Math.random() * this.canvas.width,
-                y:      Math.random() * this.canvas.height,
-                radius: Math.random() * 0.9 + 0.4,
-                alpha:  Math.random() * 0.25 + 0.12,
-                vy:     Math.random() * 0.01 + 0.004, // near-imperceptible drift
-            });
-        }
-    }
-
-    draw() {
-        const ctx = this.ctx;
-        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-        this.stars.forEach(star => {
-            star.y += star.vy;
-            if (star.y > this.canvas.height) star.y = 0;
-
-            ctx.fillStyle = `rgba(214, 217, 221, ${star.alpha})`;
-            ctx.beginPath();
-            ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-            ctx.fill();
-        });
-
-        this.animationId = requestAnimationFrame(() => this.draw());
-    }
-
-    start() {
-        if (this.isRunning) return;
-        this.isRunning = true;
-        this.animationId = requestAnimationFrame(() => this.draw());
-    }
-
-    stop() {
-        this.isRunning = false;
-        if (this.animationId) {
-            cancelAnimationFrame(this.animationId);
-            this.animationId = null;
-        }
-    }
-}
-
-class StaticEffectManager {
-    // Kept for structural compatibility with App / other themes.
-    // The calm theme hides .static entirely (display:none in CSS),
-    // so this is intentionally inert and does no work.
-    constructor(config, element) {
-        this.config = config;
-        this.element = element;
-        this.isRunning = false;
-        this.animationId = null;
-    }
-
-    start() {
-        this.isRunning = true;
-    }
-
-    stop() {
-        this.isRunning = false;
-        if (this.animationId) {
-            cancelAnimationFrame(this.animationId);
-            this.animationId = null;
-        }
-    }
-}
-
-class PerformanceConfig {
-    constructor() {
-        this.screenWidth  = window.innerWidth;
-        this.screenHeight = window.innerHeight;
-        this.screenArea   = this.screenWidth * this.screenHeight;
-        this.isMobile  = this.screenWidth < 768;
-        this.isTablet  = this.screenWidth >= 768 && this.screenWidth < 1024;
-        this.isDesktop = this.screenWidth >= 1024;
-        this.config = this.getConfig();
-    }
-
-    getConfig() {
-        // Static noise effect is disabled in this theme (canvasSize 0 = no-op).
-        return { canvasSize: 0, staticUpdateInterval: 100000 };
-    }
-}
-
-class ResponsiveHandler {
-    constructor(onBreakpointChange) {
-        this.currentWidth = window.innerWidth;
-        this.resizeTimeout = null;
-        this.onBreakpointChange = onBreakpointChange;
-    }
-
-    getBreakpoint(width) {
-        if (width < 768) return 'mobile';
-        if (width < 1024) return 'tablet';
-        return 'desktop';
-    }
-
+class Topbar {
+    // Baut die Leiste oben: Logo + "Software Developer" links, Theme-/Sprachauswahl rechts.
+    // Nur auf der Startseite (nur dort gibt es #theme-switcher).
     init() {
-        let current = this.getBreakpoint(this.currentWidth);
-        window.addEventListener('resize', () => {
-            clearTimeout(this.resizeTimeout);
-            this.resizeTimeout = setTimeout(() => {
-                const newBp = this.getBreakpoint(window.innerWidth);
-                if (current !== newBp) {
-                    if (this.onBreakpointChange) this.onBreakpointChange(current, newBp);
-                    current = newBp;
-                    location.reload();
-                }
-                this.currentWidth = window.innerWidth;
-            }, 250);
-        });
+        const switcher = document.getElementById('theme-switcher');
+        if (!switcher) return;
+
+        const bar = document.createElement('header');
+        bar.className = 'topbar';
+        bar.innerHTML = `
+            <a class="brand" href="/">
+                <img src="/SRC/PK Logo.png" alt="" width="28" height="28">
+                <span data-i18n="hero-subtitle">Software Developer</span>
+            </a>`;
+
+        bar.appendChild(switcher);
+        document.body.prepend(bar);
+    }
+}
+
+class FirstScreen {
+    // Packt Name (Hero) und Projekte zusammen in einen Bereich, der einen Bildschirm hoch ist
+    // und beides senkrecht in der Mitte hält.
+    init() {
+        const hero     = document.querySelector('.hero');
+        const projects = document.getElementById('projects');
+        if (!hero || !projects) return;
+
+        const screen = document.createElement('div');
+        screen.className = 'first-screen';
+
+        const main = document.createElement('div');
+        main.className = 'first-screen-main';
+
+        hero.parentNode.insertBefore(screen, hero);
+        main.appendChild(hero);
+        main.appendChild(projects);
+        screen.appendChild(main);
     }
 }
 
 class ProjectCardHandler {
-    constructor() {
-        this.grid = document.querySelector('.projects-grid');
-    }
-
+    // Klick auf eine Projektkarte: Karte / "More" -> Projektseite, "GitHub" -> GitHub-Repo,
+    // Button mit data-link (z. B. Store-Button) -> genau dieser Link.
+    // Nur die eigenen Projekte - die Featured-Karten haben eigene Links.
     init() {
-        if (!this.grid) return;
+        document.querySelectorAll('#projects .project-card').forEach(card => {
+            card.addEventListener('click', e => {
+                const projectName = card.dataset.project;
 
-        this.grid.addEventListener('click', e => {
-            const card = e.target.closest('.project-card');
-            if (!card) return;
+                if (e.target.dataset.link) {
+                    window.location.href = e.target.dataset.link;
+                    return;
+                }
 
-            const projectName  = card.dataset.project;
-            const downloadPath = card.dataset.download;
+                if (e.target.classList.contains('github-btn')) {
+                    window.location.href = `https://github.com/philkluge/${projectName}`;
+                    return;
+                }
 
-            if (e.target.classList.contains('more-btn')) {
-                e.stopPropagation();
                 window.location.href = `projects/${projectName}/index.html`;
-                return;
-            }
-
-            if (e.target.classList.contains('github-btn')) {
-                e.stopPropagation();
-                window.location.href = `https://github.com/philkluge/${projectName}`;
-                return;
-            }
-
-
-            window.location.href = `projects/${projectName}/index.html`;
+            });
         });
     }
+}
 
-    downloadFile(path) {
-        const a = document.createElement('a');
-        a.href = path;
-        a.download = '';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+class CardSpotlight {
+    // Gibt der Karte die Mausposition als CSS-Variablen (--x / --y) für den Lichtfleck.
+    init() {
+        document.querySelectorAll('.project-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+            });
+        });
     }
 }
 
 class ScreenshotModal {
+    // Projektseiten: Klick auf einen Screenshot zeigt ihn groß an.
     constructor() {
         this.modal = null;
         this.createModal();
@@ -221,59 +125,24 @@ class ScreenshotModal {
     }
 }
 
-class App {
-    constructor() {
-        this.starfield = null;
-        this.staticEffect = null;
-        this.responsiveHandler = null;
-        this.projectCardHandler = null;
-        this.screenshotModal = null;
-    }
-
-    init() {
-        // Starfield – funktioniert mit #Canvas (Hauptseite) ODER #starsCanvas (Projektseiten)
-        const canvas = document.getElementById('Canvas') || document.getElementById('starsCanvas');
-        if (canvas) {
-            this.starfield = new StarfieldRenderer(canvas);
-            this.starfield.start();
-        }
-
-        // Static noise – inert in this theme (kept for structural parity)
-        const staticEl = document.getElementById('staticEl');
-        if (staticEl) {
-            const perfConfig = new PerformanceConfig();
-            this.staticEffect = new StaticEffectManager(perfConfig.config, staticEl);
-            this.staticEffect.start();
-        }
-
-        // Responsive
-        this.responsiveHandler = new ResponsiveHandler((a, b) => {
-            console.log(`Breakpoint: ${a} → ${b}`);
-        });
-        this.responsiveHandler.init();
-
-        // Project cards (nur auf der Hauptseite vorhanden)
-        this.projectCardHandler = new ProjectCardHandler();
-        this.projectCardHandler.init();
-
-        // Screenshot modal (nur auf Projektseiten vorhanden)
-        if (document.querySelector('.screenshot-item')) {
-            this.screenshotModal = new ScreenshotModal();
-        }
-    }
-
-    destroy() {
-        if (this.starfield)    this.starfield.stop();
-        if (this.staticEffect) this.staticEffect.stop();
-    }
-}
-
-let app;
+// Läuft vor /SRC/ui.js (dieses Skript wird im <head> geladen),
+// daher wird "Software Developer" in der Topbar danach ganz normal übersetzt.
 document.addEventListener('DOMContentLoaded', () => {
-    app = new App();
-    app.init();
-});
+    // Die Projektseiten verlinken "BACK TO MAIN" auf index.html#projects. In diesem Theme
+    // stehen die Projekte schon auf dem ersten Bildschirm, darum lieber ganz nach oben.
+    if (location.hash === '#projects') {
+        history.replaceState(null, '', location.pathname);
+        window.scrollTo(0, 0);
+        window.addEventListener('load', () => window.scrollTo(0, 0));
+    }
 
-window.addEventListener('beforeunload', () => {
-    if (app) app.destroy();
+    new Topbar().init();
+    new FirstScreen().init();
+    new ProjectCardHandler().init();
+    new CardSpotlight().init();
+
+    // Screenshot-Popup (nur auf Projektseiten vorhanden)
+    if (document.querySelector('.screenshot-item')) {
+        new ScreenshotModal();
+    }
 });

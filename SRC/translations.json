@@ -14,6 +14,15 @@
     "btn-more": "More",
     "btn-github": "GitHub",
 
+    "btn-playstore": "Play Store",
+    "btn-doc": "Documentation",
+    "proj-ifgamesapi-desc": "If Games API Documentation.",
+    "proj-relayapi-desc": "Relay Server API Documentation.",
+
+    "fetured-title": "FEATURED",
+    "fet-proj-smw-bdl-desc": "Is a Super Mario World mod by Foxy9000",
+    "fet-proj-smw-smb3-desc": "Is a SMW mod by Foxy9000 that transfers all SMB3 levels to SMW",
+
     "footer-imprint": "Imprint",
     "footer-rights": "All Rights Reserved",
     "footer-privacy": "Privacy Policy",
@@ -148,6 +157,15 @@
     "proj-nspf-desc": "GTA V Non-Stop-Pop FM - mit Ihrer eigenen Musik.",
     "btn-more": "Mehr",
     "btn-github": "GitHub",
+
+    "btn-playstore": "Play Store",
+    "btn-doc": "Dokumentation",
+    "proj-ifgamesapi-desc": "Dokumentation der If Games API.",
+    "proj-relayapi-desc": "Dokumentation der Relay Server API.",
+
+    "fetured-title": "FEATURED",
+    "fet-proj-smw-bdl-desc": "Ist eine Super-Mario-World-Mod von Foxy9000",
+    "fet-proj-smw-smb3-desc": "Ist eine SMW-Mod von Foxy9000, die alle Level aus SMB3 nach SMW überträgt",
 
     "footer-imprint": "Impressum",
     "footer-rights": "Alle Rechte vorbehalten",
