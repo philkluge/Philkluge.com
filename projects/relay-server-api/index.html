@@ -29,6 +29,8 @@
       --post-fg: #4c2d9b;
       --ws-bg: #dcebf7;
       --ws-fg: #1b4f7a;
+      --get-bg: #dff3e4;
+      --get-fg: #1e6b34;
     }
 
     * {
@@ -195,6 +197,23 @@
       color: var(--ws-fg);
     }
 
+    .get {
+      background: var(--get-bg);
+      color: var(--get-fg);
+    }
+
+    .version {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+
     @media (max-width: 640px) {
       body {
         padding: 14px 12px;
@@ -233,126 +252,165 @@
 </head>
 <body>
   <main class="container">
-    <h1>Relay Server API</h1>
-    <p class="sub">Password-protected rooms that relay data from one host to all connected clients in real time.</p>
+    <h1>Relay Server API <span class="version">v1.5</span></h1>
+    <p class="sub">Password-protected data rooms and real-time game lobbies. The server does not know your app – it only stores and forwards what you send.</p>
 
     <!-- ===================================================================== -->
     <h2>1. Overview</h2>
-    <p>A <strong>host</strong> pushes data into a named room via HTTP. Every <strong>client</strong> connected to that room through a WebSocket receives the new data instantly. Each room holds two text fields:</p>
+    <p>The API offers two kinds of rooms:</p>
     <table>
       <thead>
         <tr>
-          <th style="width: 20%;">Field</th>
-          <th>Content</th>
+          <th style="width: 18%;">Room Type</th>
+          <th style="width: 20%;">Path</th>
+          <th>Purpose</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><code>ini_data</code></td>
-          <td>Free text, e.g. the content of an INI file (max. 100 KB)</td>
+          <td><strong>Data Room</strong></td>
+          <td><code>/v1.5/room/...</code></td>
+          <td>Shared storage protected by a password. It holds named fields with any JSON value. Read and write via HTTP, or live via WebSocket – every change reaches all connected devices instantly.</td>
         </tr>
         <tr>
-          <td><code>json_plan</code></td>
-          <td>Free text, e.g. a JSON document serialized as a string (max. 100 KB)</td>
+          <td><strong>Game Room</strong></td>
+          <td><code>/v1.5/game/...</code></td>
+          <td>Lobby with a 5-character code, players and a host. Messages are relayed in real time and never stored. Made for real-time multiplayer and live synchronization.</td>
         </tr>
       </tbody>
     </table>
-    <p>The server does not parse or validate the content of these fields – it stores and forwards them as they are.</p>
 
     <h3>Endpoints</h3>
     <table>
       <thead>
         <tr>
           <th style="width: 14%;">Type</th>
-          <th style="width: 22%;">Path</th>
+          <th style="width: 30%;">Path</th>
           <th>Purpose</th>
         </tr>
       </thead>
       <tbody>
         <tr>
+          <td><span class="src get">GET</span></td>
+          <td><code>/version</code></td>
+          <td>Running API version (no API key needed)</td>
+        </tr>
+        <tr>
           <td><span class="src post">POST</span></td>
-          <td><code>/room/update</code></td>
-          <td>Host: create a room or update its data</td>
+          <td><code>/v1.5/room/set</code></td>
+          <td>Data Room: create the room or change fields</td>
+        </tr>
+        <tr>
+          <td><span class="src get">GET</span></td>
+          <td><code>/v1.5/room/get</code></td>
+          <td>Data Room: read all fields</td>
+        </tr>
+        <tr>
+          <td><span class="src post">POST</span></td>
+          <td><code>/v1.5/room/delete</code></td>
+          <td>Data Room: delete the room</td>
         </tr>
         <tr>
           <td><span class="src ws">WebSocket</span></td>
-          <td><code>/room/ws</code></td>
-          <td>Client: join a room and receive updates live</td>
+          <td><code>/v1.5/room/ws</code></td>
+          <td>Data Room: receive and send changes live</td>
+        </tr>
+        <tr>
+          <td><span class="src post">POST</span></td>
+          <td><code>/v1.5/game/create</code></td>
+          <td>Game Room: create a lobby and get its code</td>
+        </tr>
+        <tr>
+          <td><span class="src get">GET</span></td>
+          <td><code>/v1.5/game/info</code></td>
+          <td>Game Room: check a code before joining</td>
+        </tr>
+        <tr>
+          <td><span class="src ws">WebSocket</span></td>
+          <td><code>/v1.5/game/ws</code></td>
+          <td>Game Room: join, play and exchange messages</td>
         </tr>
       </tbody>
     </table>
 
     <!-- ===================================================================== -->
-    <h2>2. Authentication</h2>
-    <p>Every request needs two kinds of credentials:</p>
+    <h2>2. Request Structure</h2>
+    <pre>https://relay-server.philkluge.com/v1.5/room/set?room=my-room
+<span class="c">└──────────── Endpoint ────────────┘└ Version ┘└ Path ┘└ Query ┘</span>
+
++ Header:  X-API-Key: YOUR_KEY
++ Header:  X-Room-Secret: ROOM_PASSWORD      <span class="c">(Data Room only)</span>
++ Header:  Content-Type: application/json</pre>
+    <p>All endpoints use the base URL <code>https://relay-server.philkluge.com</code> followed by the version prefix <code>/v1.5</code>. WebSocket connections use <code>wss://</code> instead of <code>https://</code>. Paths without a valid version prefix return HTTP <code>404</code> (<code>unknown api version, use /v1.5</code>).</p>
+
+    <h3>Version Check</h3>
+    <p><span class="src get">GET</span> <code>/version</code> or <code>/v1.5/version</code> works without an API key, so your app can check which version is running:</p>
+    <pre>{ "version": "1.5", "prefix": "/v1.5" }</pre>
+
+    <!-- ===================================================================== -->
+    <h2>3. Authentication</h2>
     <div class="box">
-      <strong>API Key</strong> – A key issued by Phil Kluge. Send it in the <code>X-API-Key</code> header.<br>
+      <strong>API Key</strong> – A key issued by Phil Kluge for your app. Send it in the <code>X-API-Key</code> header with every request.
+      Browsers cannot set headers on WebSocket connections – there you pass it as the query parameter <code>api_key</code> instead.
       Requests without a valid key return HTTP <code>401</code>.
     </div>
     <div class="box">
-      <strong>Room Password</strong> – Chosen by the host. The <strong>first</strong> <code>/room/update</code> for a room name creates the room and sets its password.
-      Every later update and every client connection must use the same password, otherwise HTTP <code>401</code> is returned.
+      <strong>Apps are separated</strong> – Every API key belongs to one app. An app only sees its own Data Rooms and Game codes.
+      The same room name used by two different apps means two different rooms.
     </div>
-    <p>Browsers cannot set custom headers on WebSocket connections. For that case only, the API key can be passed as the query parameter <code>api_key</code> instead.</p>
+    <div class="box">
+      <strong>Room Password</strong> (Data Room only) – Chosen by your app. The <strong>first</strong> <code>set</code> creates the room and sets its password.
+      Send it in the <code>X-Room-Secret</code> header. Only for the WebSocket it may also be passed as the query parameter <code>password</code>.
+    </div>
 
     <!-- ===================================================================== -->
-    <h2>3. Request Structure</h2>
-    <pre>https://relay-server.philkluge.com/room/update
-<span class="c">└──────────── Endpoint ────────────┘└── Path ──┘</span>
+    <h2>4. Data Room</h2>
+    <p>A Data Room is addressed by its name (query parameter <code>room</code>, 1–128 characters) and protected by a password. It contains up to <strong>32 fields</strong>:</p>
+    <ul>
+      <li>Field name: 1–64 characters</li>
+      <li>Field value: any JSON (object, array, string, number, boolean)</li>
+      <li>All fields together: max. <strong>1 MB</strong></li>
+    </ul>
+    <p><code>get</code>, <code>delete</code> and the WebSocket return HTTP <code>404</code> as long as the room has not been created with <code>set</code>.</p>
 
-+ Header:  X-API-Key: YOUR_KEY
-+ Header:  Content-Type: application/json</pre>
-    <p>All endpoints use the base URL <code>https://relay-server.philkluge.com</code>. WebSocket connections use <code>wss://</code> instead of <code>https://</code>.</p>
+    <h3>Write Fields</h3>
+    <p><span class="src post">POST</span> <code>/v1.5/room/set?room=NAME</code></p>
+    <pre>POST /v1.5/room/set?room=my-room
+X-Room-Secret: room-secret
 
-    <!-- ===================================================================== -->
-    <h2>4. Host: Update a Room</h2>
-    <p><span class="src post">POST</span> <code>/room/update</code> with a JSON body:</p>
-    <table>
-      <thead>
-        <tr>
-          <th style="width: 18%;">Field</th>
-          <th style="width: 14%;">Required</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><code>room_name</code></td>
-          <td class="req">yes</td>
-          <td>Name of the room, 1–128 characters</td>
-        </tr>
-        <tr>
-          <td><code>password</code></td>
-          <td class="req">yes</td>
-          <td>Room password (sets the password if the room does not exist yet)</td>
-        </tr>
-        <tr>
-          <td><code>ini_data</code></td>
-          <td>optional</td>
-          <td>New value as a string. If omitted, the stored value is kept. <code>null</code> or <code>""</code> clears it.</td>
-        </tr>
-        <tr>
-          <td><code>json_plan</code></td>
-          <td>optional</td>
-          <td>New value as a string. If omitted, the stored value is kept. <code>null</code> or <code>""</code> clears it.</td>
-        </tr>
-      </tbody>
-    </table>
-    <pre>POST /room/update
 {
-  "room_name": "my-room",
-  "password":  "room-secret",
-  "ini_data":  "[General]\nlap_count=3",
-  "json_plan": "{\"tracks\":[\"Luigi Circuit\"]}"
+  "fields": {
+    "plan": { "tracks": ["Luigi Circuit"], "laps": 3 },
+    "text": "hello",
+    "old":  null
+  }
 }
 
 <span class="c">Response 200:</span>
-{ "success": true }</pre>
-    <p>After a successful update, all clients in the room receive an <code>update</code> message (see section 5). The whole request body may not exceed 220 KB.</p>
+{ "created": true, "updated": 1765324800000 }</pre>
+    <ul>
+      <li><code>set</code> only changes the fields you send – all other fields stay as they are.</li>
+      <li>The value <code>null</code> deletes a field.</li>
+      <li><code>created</code> is <code>true</code> if this call created the room.</li>
+      <li><code>updated</code> is a Unix timestamp in milliseconds.</li>
+      <li>Max. <strong>256 KB</strong> per request. The request needs a <code>Content-Length</code> header (otherwise <code>411</code>).</li>
+    </ul>
 
-    <!-- ===================================================================== -->
-    <h2>5. Client: Join a Room</h2>
-    <p><span class="src ws">WebSocket</span> <code>wss://relay-server.philkluge.com/room/ws</code></p>
+    <h3>Read Fields</h3>
+    <p><span class="src get">GET</span> <code>/v1.5/room/get?room=NAME</code></p>
+    <pre><span class="c">Response 200:</span>
+{
+  "fields": { "plan": { "tracks": ["Luigi Circuit"], "laps": 3 }, "text": "hello" },
+  "updated": 1765324800000
+}</pre>
+
+    <h3>Delete the Room</h3>
+    <p><span class="src post">POST</span> <code>/v1.5/room/delete?room=NAME</code> – deletes the room with all fields and its password. Connected clients receive <code>closed</code> and are disconnected.</p>
+    <pre><span class="c">Response 200:</span>
+{ "deleted": true }</pre>
+
+    <h3>Live via WebSocket</h3>
+    <p><span class="src ws">WebSocket</span> <code>wss://relay-server.philkluge.com/v1.5/room/ws</code></p>
     <table>
       <thead>
         <tr>
@@ -363,85 +421,416 @@
       </thead>
       <tbody>
         <tr>
-          <td><code>name</code></td>
+          <td><code>room</code></td>
           <td class="req">yes</td>
           <td>Name of the room, 1–128 characters</td>
         </tr>
         <tr>
-          <td><code>pw</code></td>
-          <td class="req">yes</td>
-          <td>Room password</td>
+          <td><code>password</code></td>
+          <td class="req">yes*</td>
+          <td>Room password (*or the <code>X-Room-Secret</code> header)</td>
         </tr>
         <tr>
           <td><code>api_key</code></td>
-          <td>optional</td>
-          <td>API key – only if it cannot be sent in the <code>X-API-Key</code> header (e.g. in a browser)</td>
+          <td class="req">yes*</td>
+          <td>API key (*or the <code>X-API-Key</code> header)</td>
         </tr>
       </tbody>
     </table>
-    <pre>wss://relay-server.philkluge.com/room/ws?name=my-room&amp;pw=room-secret
-<span class="c">└──────────────── Endpoint ─────────────────┘└───── Query Params ─────┘</span></pre>
-    <p>The room must already exist (created by the host with <code>/room/update</code>), otherwise HTTP <code>404</code> is returned. A room accepts up to <strong>50</strong> connections at the same time.</p>
+    <pre>wss://relay-server.philkluge.com/v1.5/room/ws?room=my-room&amp;password=room-secret&amp;api_key=YOUR_KEY</pre>
+    <p>The room must already exist. A room accepts up to <strong>50</strong> connections at the same time.</p>
 
-    <h3>Messages from the Server</h3>
-    <p>All messages are JSON strings with a <code>type</code> field:</p>
+    <p><strong>Server → Client</strong></p>
     <table>
       <thead>
         <tr>
-          <th style="width: 15%;">Type</th>
-          <th style="width: 22%;">When</th>
-          <th>Fields</th>
+          <th style="width: 15%;">type</th>
+          <th style="width: 25%;">Fields</th>
+          <th>When</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>init</code></td>
-          <td>Right after connecting</td>
-          <td><code>ini_data</code>, <code>json_plan</code>, <code>last_updated</code> – the current state of the room</td>
+          <td><code>fields</code>, <code>updated</code></td>
+          <td>Right after connecting – all fields</td>
         </tr>
         <tr>
           <td><code>update</code></td>
-          <td>After every host update</td>
-          <td><code>ini_data</code>, <code>json_plan</code>, <code>last_updated</code> – always the complete new state</td>
+          <td><code>fields</code>, <code>updated</code></td>
+          <td>Someone changed fields – <strong>only the changes</strong> (<code>null</code> = deleted)</td>
+        </tr>
+        <tr>
+          <td><code>message</code></td>
+          <td><code>data</code></td>
+          <td>Someone sent something with <code>send</code></td>
         </tr>
         <tr>
           <td><code>presence</code></td>
-          <td>When a client joins or leaves</td>
-          <td><code>count</code> – number of clients currently connected</td>
+          <td><code>connections</code></td>
+          <td>The number of connections changed</td>
+        </tr>
+        <tr>
+          <td><code>closed</code></td>
+          <td><code>reason</code> (<code>deleted</code> / <code>expired</code>)</td>
+          <td>The room was deleted – the connection is closed</td>
         </tr>
       </tbody>
     </table>
-    <pre>{
-  "type": "update",
-  "ini_data": "[General]\nlap_count=3",
-  "json_plan": "{\"tracks\":[\"Luigi Circuit\"]}",
-  "last_updated": 1763673600000
-}</pre>
-    <p><code>last_updated</code> is a Unix timestamp in milliseconds (<code>0</code> if the room has no data yet).</p>
 
-    <h3>Keep-Alive</h3>
-    <p>Send the text <code>ping</code> to receive <code>pong</code>. Other messages sent by clients are currently ignored – data only flows from the host to the clients.</p>
+    <p><strong>Client → Server</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">type</th>
+          <th style="width: 25%;">Fields</th>
+          <th>Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>set</code></td>
+          <td><code>fields</code></td>
+          <td>Same as HTTP <code>set</code>: store the changes and send <code>update</code> to all others</td>
+        </tr>
+        <tr>
+          <td><code>send</code></td>
+          <td><code>data</code></td>
+          <td>Only forward to all others, <strong>not stored</strong> (for fast live data)</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre><span class="c">Client sends:</span>
+{ "type": "set", "fields": { "text": "hi" } }
 
-    <!-- ===================================================================== -->
-    <h2>6. Room Lifetime</h2>
+<span class="c">All other clients receive:</span>
+{ "type": "update", "fields": { "text": "hi" }, "updated": 1765324801000 }</pre>
+    <div class="box">
+      A room stores at most every <strong>250 ms</strong> (otherwise <code>too fast</code>). For data that changes very often (e.g. positions), use <code>send</code> and store only the final state with <code>set</code>.
+    </div>
+
+    <h3>Room Lifetime</h3>
     <ul>
-      <li>A room is created by the first <code>/room/update</code> for its name.</li>
-      <li>When the <strong>last</strong> client disconnects, the room is deleted completely – data and password.</li>
+      <li>A room is created by the first <code>set</code> for its name.</li>
+      <li>A room without changes and without connections is deleted automatically after <strong>24 hours</strong>.</li>
+      <li>It can also be deleted at any time with <code>/v1.5/room/delete</code>.</li>
       <li>After that, the room name can be used again with a new password.</li>
     </ul>
+
+    <!-- ===================================================================== -->
+    <h2>5. Game Room</h2>
+    <p>A Game Room is a lobby identified by a <strong>5-character code</strong> (e.g. <code>K7XQ2</code>, without <code>0</code>/<code>O</code>/<code>1</code>/<code>I</code>). Each player gets an ID and a token. One player is the host. The state goes from <code>lobby</code> → <code>running</code> → <code>ended</code>.</p>
+
+    <h3>Create a Game</h3>
+    <p><span class="src post">POST</span> <code>/v1.5/game/create</code></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Field</th>
+          <th style="width: 14%;">Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>version</code></td>
+          <td>optional</td>
+          <td>Your app or game version (max. 32 characters). Players can be required to match it.</td>
+        </tr>
+        <tr>
+          <td><code>name</code></td>
+          <td>optional</td>
+          <td>Name of the host (max. 24 characters, default <code>Spieler 1</code>)</td>
+        </tr>
+        <tr>
+          <td><code>max_players</code></td>
+          <td>optional</td>
+          <td>2–16, default 4</td>
+        </tr>
+        <tr>
+          <td><code>late_join</code></td>
+          <td>optional</td>
+          <td><code>true</code> = new players may join after the game has started (default <code>false</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre>POST /v1.5/game/create
+{ "version": "1.2", "name": "Phil", "max_players": 4, "late_join": false }
+
+<span class="c">Response 200:</span>
+{ "code": "K7XQ2", "player_id": 1, "token": "9f2c...", "max_players": 4 }</pre>
+    <p>The creator is player 1 and the host. The app name is taken from your API key and does not need to be sent. The host must then connect <strong>with its token</strong> via WebSocket within <strong>30 seconds</strong>, otherwise the room is removed.</p>
+
+    <h3>Check a Code</h3>
+    <p><span class="src get">GET</span> <code>/v1.5/game/info?code=K7XQ2</code></p>
+    <pre><span class="c">Response 200:</span>
+{ "app": "MK8", "version": "1.2", "state": "lobby", "players": 2, "max_players": 4, "late_join": false }</pre>
+
+    <h3>Join via WebSocket</h3>
+    <p><span class="src ws">WebSocket</span> <code>wss://relay-server.philkluge.com/v1.5/game/ws</code></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Parameter</th>
+          <th style="width: 16%;">Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>code</code></td>
+          <td class="req">yes</td>
+          <td>The game code</td>
+        </tr>
+        <tr>
+          <td><code>api_key</code></td>
+          <td class="req">yes*</td>
+          <td>API key (*or the <code>X-API-Key</code> header)</td>
+        </tr>
+        <tr>
+          <td><code>token</code></td>
+          <td>optional</td>
+          <td>Reconnect with your token – and how the host connects for the first time. Without a token you join as a new player.</td>
+        </tr>
+        <tr>
+          <td><code>name</code></td>
+          <td>optional</td>
+          <td>Name when joining as a new player (max. 24 characters)</td>
+        </tr>
+        <tr>
+          <td><code>version</code></td>
+          <td>optional</td>
+          <td>Must match the <code>version</code> of the room, otherwise <code>409</code>. If omitted, it is not checked.</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre>wss://relay-server.philkluge.com/v1.5/game/ws?code=K7XQ2&amp;name=Anna&amp;version=1.2&amp;api_key=YOUR_KEY</pre>
     <div class="box">
-      The server is a relay, not a storage service. Keep your own copy of the data on the host and send it again if a room was deleted.
+      <strong>Store the token</strong> from the <code>welcome</code> message. If a player loses the connection, their seat is kept for <strong>30 seconds</strong> – reconnect with <code>token=...</code> to get it back. After that, the seat is gone.
+    </div>
+
+    <p><strong>Server → Client</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 22%;">type</th>
+          <th style="width: 30%;">Fields</th>
+          <th>When</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>welcome</code></td>
+          <td><code>player_id</code>, <code>token</code>, <code>host_id</code>, <code>state</code>, <code>app</code>, <code>version</code>, <code>max_players</code>, <code>start_data</code>, <code>room_data</code>, <code>players</code></td>
+          <td>Right after connecting</td>
+        </tr>
+        <tr>
+          <td><code>room_data_changed</code></td>
+          <td><code>data</code></td>
+          <td>The host changed the room data (the host itself does not receive it)</td>
+        </tr>
+        <tr>
+          <td><code>player_joined</code></td>
+          <td><code>player</code> (<code>id</code>, <code>name</code>, <code>info</code>, <code>online</code>)</td>
+          <td>A new player joined</td>
+        </tr>
+        <tr>
+          <td><code>player_left</code></td>
+          <td><code>player_id</code></td>
+          <td>A player left or was removed</td>
+        </tr>
+        <tr>
+          <td><code>player_away</code></td>
+          <td><code>player_id</code></td>
+          <td>A player lost the connection (seat reserved for 30 s)</td>
+        </tr>
+        <tr>
+          <td><code>player_back</code></td>
+          <td><code>player_id</code></td>
+          <td>A player reconnected</td>
+        </tr>
+        <tr>
+          <td><code>player_info</code></td>
+          <td><code>player_id</code>, <code>info</code></td>
+          <td>A player changed their info</td>
+        </tr>
+        <tr>
+          <td><code>host_changed</code></td>
+          <td><code>player_id</code></td>
+          <td>New host (the old one left)</td>
+        </tr>
+        <tr>
+          <td><code>game_started</code></td>
+          <td><code>data</code></td>
+          <td>The host started the game</td>
+        </tr>
+        <tr>
+          <td><code>game_ended</code></td>
+          <td><code>data</code></td>
+          <td>The host ended the game</td>
+        </tr>
+        <tr>
+          <td><code>message</code></td>
+          <td><code>from</code>, <code>data</code></td>
+          <td>Message from a player</td>
+        </tr>
+        <tr>
+          <td><code>kicked</code></td>
+          <td>–</td>
+          <td>You were removed by the host</td>
+        </tr>
+        <tr>
+          <td><code>closed</code></td>
+          <td><code>reason</code></td>
+          <td>The room was closed</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p><strong>Client → Server</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">type</th>
+          <th style="width: 18%;">Fields</th>
+          <th style="width: 10%;">Who</th>
+          <th>Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>send</code></td>
+          <td><code>data</code>, <code>to</code> (optional)</td>
+          <td>all</td>
+          <td>Forward the message: without <code>to</code> to all others, <code>"host"</code> to the host, <code>[2, 3]</code> to these players. A single number (<code>"to": 2</code>) is invalid – write <code>[2]</code>.</td>
+        </tr>
+        <tr>
+          <td><code>set_info</code></td>
+          <td><code>data</code></td>
+          <td>all</td>
+          <td>Set your own info (max. 2 KB, e.g. color), sent to everyone. At most every 500 ms, otherwise error <code>too fast</code>.</td>
+        </tr>
+        <tr>
+          <td><code>set_room_data</code></td>
+          <td><code>data</code></td>
+          <td>host</td>
+          <td>Stored state of the room (max. 16 KB, e.g. score, round, map). New or returning players get it in <code>welcome</code> as <code>room_data</code>. At most once per second, not after <code>end</code>.</td>
+        </tr>
+        <tr>
+          <td><code>start</code></td>
+          <td><code>data</code> (optional)</td>
+          <td>host</td>
+          <td>Start the game (only in the lobby). Players who join or return later get <code>data</code> as <code>start_data</code>.</td>
+        </tr>
+        <tr>
+          <td><code>end</code></td>
+          <td><code>data</code> (optional)</td>
+          <td>host</td>
+          <td>End the game. The room closes after 5 minutes.</td>
+        </tr>
+        <tr>
+          <td><code>kick</code></td>
+          <td><code>player_id</code></td>
+          <td>host</td>
+          <td>Remove a player (not banned – they can join again while the lobby is open)</td>
+        </tr>
+        <tr>
+          <td><code>leave</code></td>
+          <td>–</td>
+          <td>all</td>
+          <td>Leave the room</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre><span class="c">Player 2 sends:</span>
+{ "type": "send", "to": "host", "data": { "x": 12.5, "y": 3.0 } }
+
+<span class="c">The host receives:</span>
+{ "type": "message", "from": 2, "data": { "x": 12.5, "y": 3.0 } }</pre>
+
+    <h3>Room Lifetime</h3>
+    <ul>
+      <li>A lobby that is never started closes after <strong>30 minutes</strong>.</li>
+      <li>After <code>end</code>, the room stays open for <strong>5 minutes</strong>.</li>
+      <li>Every Game Room closes after <strong>6 hours</strong> at the latest.</li>
+      <li>When the last player leaves, the room is deleted. If the host leaves, the player with the lowest ID who is online becomes the new host.</li>
+      <li>Max. <strong>32 KB</strong> per message.</li>
+    </ul>
+
+    <!-- ===================================================================== -->
+    <h2>6. WebSocket Basics</h2>
+    <ul>
+      <li>All messages are JSON text with a <code>type</code> field.</li>
+      <li><strong>Keep-alive:</strong> send the plain text <code>ping</code> to receive <code>pong</code>.</li>
+      <li>Max. <strong>60 messages per second</strong> per connection – more are dropped silently.</li>
+      <li>Errors are sent as <code>{ "type": "error", "error": "..." }</code>, e.g. <code>too fast</code>, <code>not host</code>, <code>invalid json</code>, <code>unknown type</code>.</li>
+    </ul>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">Close Code</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>4000</code></td>
+          <td>Replaced – the same player connected again (e.g. second tab or reconnect)</td>
+        </tr>
+        <tr>
+          <td><code>4001</code></td>
+          <td>Removed by the host</td>
+        </tr>
+        <tr>
+          <td><code>4002</code></td>
+          <td>Room closed or deleted</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ===================================================================== -->
+    <h2>7. Limits</h2>
+    <p>To protect the server against abuse, these limits apply per IP address (approximately, per Cloudflare location):</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 45%;">Limit</th>
+          <th>Error (HTTP <code>429</code>)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>120 requests per minute</td>
+          <td><code>too many requests</code></td>
+        </tr>
+        <tr>
+          <td>10 new rooms per minute (Data and Game Rooms)</td>
+          <td><code>too many new rooms</code></td>
+        </tr>
+        <tr>
+          <td>60 write operations per minute (also via WebSocket)</td>
+          <td><code>too many writes</code></td>
+        </tr>
+        <tr>
+          <td>5 wrong passwords for a Data Room → this IP is blocked for that room for 60 seconds (other IPs are not affected)</td>
+          <td><code>too many wrong passwords</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>JSON may be nested at most 32 levels deep.</p>
+    <div class="box">
+      <strong>Tip:</strong> Generate room names and room passwords randomly in your app (at least 16 and 12 characters).
     </div>
 
     <!-- ===================================================================== -->
-    <h2>7. Error Codes</h2>
-    <p>Error responses are plain text (e.g. <code>room not found</code>), not JSON.</p>
+    <h2>8. Error Codes</h2>
+    <p>Errors are always JSON: <code>{ "error": "room not found" }</code></p>
     <table>
       <thead>
         <tr>
           <th style="width: 15%;">Status</th>
           <th>Meaning</th>
-          <th style="width: 44%;">Recommended Action</th>
+          <th style="width: 40%;">Recommended Action</th>
         </tr>
       </thead>
       <tbody>
@@ -457,13 +846,13 @@
         </tr>
         <tr>
           <td><code>400</code></td>
-          <td>Invalid JSON, invalid room name, missing password, or fields that are not strings</td>
-          <td>Check the request body and the room name length</td>
+          <td>Invalid request: invalid JSON, room name, field name, game code, missing password, too many fields</td>
+          <td>Check the request body and parameters</td>
         </tr>
         <tr>
           <td><code>401</code></td>
-          <td>Missing or invalid API key, or wrong room password</td>
-          <td>Check your API key and the room password</td>
+          <td>Missing or invalid API key, wrong room password, or invalid token</td>
+          <td>Check your API key, password or token</td>
         </tr>
         <tr>
           <td><code>403</code></td>
@@ -472,26 +861,57 @@
         </tr>
         <tr>
           <td><code>404</code></td>
-          <td>Room not found, or unknown path</td>
-          <td>Let the host create the room first, check the path</td>
+          <td>Room not found, unknown path, or missing version prefix</td>
+          <td>Create the room first, use <code>/v1.5/...</code></td>
+        </tr>
+        <tr>
+          <td><code>409</code></td>
+          <td>Conflict: game already started, game ended, or version mismatch</td>
+          <td>Create a new game or update the app</td>
+        </tr>
+        <tr>
+          <td><code>411</code></td>
+          <td><code>Content-Length</code> header missing</td>
+          <td>Send the header with every POST</td>
         </tr>
         <tr>
           <td><code>413</code></td>
           <td>Payload too large</td>
-          <td>Keep each field under 100 KB and the body under 220 KB</td>
+          <td>Keep requests under 256 KB and the room under 1 MB</td>
         </tr>
         <tr>
           <td><code>426</code></td>
           <td>Not a WebSocket request</td>
-          <td>Connect to <code>/room/ws</code> with a WebSocket client</td>
+          <td>Connect to <code>/ws</code> with a WebSocket client</td>
         </tr>
         <tr>
           <td><code>429</code></td>
-          <td>Room full (50 connections)</td>
-          <td>Retry later</td>
+          <td>Room full, too many requests, too fast, or too many wrong passwords</td>
+          <td>Wait and retry later</td>
+        </tr>
+        <tr>
+          <td><code>500</code></td>
+          <td>Internal error</td>
+          <td>Retry later, report if it persists</td>
+        </tr>
+        <tr>
+          <td><code>503</code></td>
+          <td>No free game code found</td>
+          <td>Simply try again</td>
         </tr>
       </tbody>
     </table>
+
+    <!-- ===================================================================== -->
+    <h2>9. Migrating from 1.0</h2>
+    <ul>
+      <li>All paths now start with <code>/v1.5</code>. The old endpoints <code>/room/update</code> and <code>/room/ws</code> no longer exist.</li>
+      <li>The fixed fields <code>ini_data</code> and <code>json_plan</code> were replaced by up to 32 freely named fields with any JSON value: <code>{ "fields": { "ini_data": "...", "json_plan": {...} } }</code>.</li>
+      <li>The room name is now passed as <code>?room=</code>, the password as <code>X-Room-Secret</code> header (WebSocket: <code>?password=</code>).</li>
+      <li><code>update</code> messages now contain only the changed fields, <code>presence</code> uses <code>connections</code> instead of <code>count</code>.</li>
+      <li>Rooms are no longer deleted when the last client disconnects, but after 24 hours without changes and connections.</li>
+      <li>Errors are now JSON instead of plain text.</li>
+    </ul>
 
     <div class="box warn">
       <strong>Keep your API key confidential.</strong> Do not share it or include it in screenshots, chats, or public repositories.<br>
