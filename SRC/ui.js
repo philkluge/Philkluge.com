@@ -1,29 +1,46 @@
 document.addEventListener('DOMContentLoaded', function ()
 {
+    // Theme-Button: wechselt zwischen Modern Dark und Modern Light.
+    // Die neue CSS wird erst geladen und dann die alte entfernt, damit die Seite nicht kurz ohne Design aufblitzt.
     (function ()
     {
-        var select = document.getElementById("theme-select");
-        if (!select) return; 
+        var themeToggle = document.getElementById('theme-toggle');
+        if (!themeToggle) return;
 
-        window.THEMES.forEach(function (t)
-        {
-            var opt = document.createElement("option");
-            opt.value = t.id;
-            opt.textContent = t.name;
-            if (window.ACTIVE_THEME && t.id === window.ACTIVE_THEME.id)
-            {
-                opt.selected = true;
-            }
-            select.appendChild(opt);
-        });
+        var isLoading = false;
 
-        select.addEventListener("change", function ()
+        themeToggle.addEventListener('click', function ()
         {
-            if (!window.CookieConsent || window.CookieConsent.canStore())
+            if (isLoading) return;
+            isLoading = true;
+
+            var newTheme = window.ACTIVE_THEME === 'Modern Light' ? 'Modern Dark' : 'Modern Light';
+            var oldCss = document.getElementById('theme-css');
+
+            var newCss = document.createElement('link');
+            newCss.rel = 'stylesheet';
+            newCss.href = '/Themes/' + newTheme + '/index.css';
+
+            newCss.onload = function ()
             {
-                localStorage.setItem("selectedTheme", select.value);
-            }
-            location.reload();
+                oldCss.remove();
+                newCss.id = 'theme-css';
+                window.ACTIVE_THEME = newTheme;
+
+                if (!window.CookieConsent || window.CookieConsent.canStore())
+                {
+                    localStorage.setItem('selectedTheme', newTheme);
+                }
+                isLoading = false;
+            };
+
+            newCss.onerror = function ()
+            {
+                newCss.remove();
+                isLoading = false;
+            };
+
+            oldCss.after(newCss);
         });
     })();
 

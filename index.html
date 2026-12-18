@@ -3,196 +3,205 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <meta name="description" content="Phil Kluge">
+        <meta name="description" content="personal portfolio website from Phil Kluge">
         <meta name="author" content="Phil Kluge">
         <meta name="theme-color" content="#000000">
         
         <title>Phil Kluge</title>
-        <meta name="description" content="personal portfolio website from Phil Kluge">
+
+        <!-- Vorschau beim Teilen des Links (Discord, WhatsApp, X, ...) -->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Phil Kluge">
+        <meta property="og:title" content="Phil Kluge">
+        <meta property="og:description" content="Portfolio of Phil Kluge – Android apps, Windows tools and game mods.">
+        <meta property="og:url" content="https://philkluge.com/">
+        <meta property="og:image" content="https://philkluge.com/SRC/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
         
         <link rel="icon" type="image/png" href="/SRC/PK Logo.png">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/SRC/fonts/fonts.css">
         <link rel="stylesheet" href="/SRC/ui.css">
         
         <script>
-            window.THEMES = 
-            [
-                { id: "artemis-ii",         name: "Artemis II",         folder: "Artemis II" },
-                { id: "modern-dark",        name: "Modern Dark",        folder: "Modern Dark" },
-                { id: "stranger-things",    name: "Stranger Things",    folder: "Stranger Things" }
-            ];
-
-            (function () 
-            {
-                var theme = window.THEMES.find(function (t) 
-                { 
-                    return t.id === localStorage.getItem("selectedTheme"); 
-                }) || window.THEMES.find(function (t) { return t.id === "modern-dark"; })
-
-                window.ACTIVE_THEME = theme;
-                document.write('<link rel="stylesheet" href="/Themes/' + encodeURI(theme.folder) + '/index.css">');
-                document.write('<script src="/Themes/' + encodeURI(theme.folder) + '/index.js"><' + '/script>');
-            })();
+            // Gespeichertes Theme laden (Standard: Modern Dark). Umschalten passiert in /SRC/ui.js
+            window.ACTIVE_THEME = localStorage.getItem('selectedTheme') === 'Modern Light' ? 'Modern Light' : 'Modern Dark';
+            document.write('<link id="theme-css" rel="stylesheet" href="/Themes/' + window.ACTIVE_THEME + '/index.css">');
+            document.write('<script src="/Themes/' + window.ACTIVE_THEME + '/index.js"><' + '/script>');
         </script>
     </head>
     <body>
-        <div id="theme-switcher">
-            <select id="theme-select" aria-label="Theme auswählen"></select>
+        <div class="Background" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <a class="brand" href="/">
+                <img src="/SRC/PK Logo.png" alt="Phil Kluge" width="28" height="28">
+            </a>
+            <nav class="topbar-nav">
+                <a href="#" class="tech-tag" data-i18n="nav-projects">Projects</a>
+                <a href="#collaborations" class="tech-tag" data-i18n="nav-collab">Collab</a>
+                <a href="#featured" class="tech-tag" data-i18n="nav-featured">Featured</a>
+                <a href="#about" class="tech-tag" data-i18n="nav-about">About</a>
+            </nav>
             <select id="lang-select" aria-label="Language / Sprache">
                 <option value="en">🇬🇧 EN</option>
                 <option value="de">🇩🇪 DE</option>
             </select>
+            <button id="theme-toggle" type="button" aria-label="Toggle light / dark theme" title="Light / Dark">
+                <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+                </svg>
+                <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="first-screen">
+            <section class="hero" aria-labelledby="hero-title">
+                <h1 id="hero-title" class="title">PHIL KLUGE</h1>
+            </section>
+
+            <section class="projects" id="projects" aria-label="Projects">
+                <div class="projects-grid" role="list">
+                    <article class="project-card" data-project="fuel-tracker-II" role="listitem">
+                        <div class="card-inner">
+                            <h3>Fuel Tracker II</h3>
+                            <p data-i18n="proj-fuel-desc">An Android app that shows all of your car's stats.</p>
+                            <div class="card-footer">
+                                <button class="tech-tag more-btn" aria-label="More information about Fuel Tracker" data-i18n="btn-more">More</button>
+                                <a href="https://play.google.com/store/apps/details?id=com.philkluge.fueltrackerii" class="link-btn" target="_blank" rel="noopener noreferrer" data-i18n="btn-playstore">Play Store</a>
+                                </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-project="if-games" role="listitem">
+                        <div class="card-inner">
+                            <h3>If Games</h3>
+                            <p data-i18n="proj-ifgames-desc">A game launcher that puts all of your games into one app.</p>
+                            <div class="card-footer">
+                                <button class="tech-tag more-btn" aria-label="More information about If Games" data-i18n="btn-more">More</button>
+                                <!--<a href="https://github.com/philkluge/if-games" class="link-btn" target="_blank" rel="noopener noreferrer" data-i18n="btn-github">GitHub</a>-->
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-project="MKDD-Ultimate" role="listitem">
+                        <div class="card-inner">
+                            <h3>MKDD Ultimate!!</h3>
+                            <p data-i18n="proj-mkdd-desc">A mod for Mario Kart Double Dash!!</p>
+                            <div class="card-footer">
+                                <button class="tech-tag more-btn" aria-label="More information about MKDD Ultimate" data-i18n="btn-more">More</button>
+                                </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-project="eti" role="listitem">
+                        <div class="card-inner">
+                            <h3>ETI</h3>
+                            <p data-i18n="proj-eti-desc">Replaces Edge with the dead Internet Explorer.</p>
+                            <div class="card-footer">
+                                <button class="tech-tag more-btn" aria-label="More information about ETI" data-i18n="btn-more">More</button>
+                                <a href="https://github.com/philkluge/eti" class="link-btn" target="_blank" rel="noopener noreferrer" data-i18n="btn-github">GitHub</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-project="if-games-api" role="listitem">
+                        <div class="card-inner">
+                            <h3>If Games <sup>API</sup></h3>
+                            <p data-i18n="proj-ifgamesapi-desc">If Games API Documentation.</p>
+                            <div class="card-footer">
+                                <button class="tech-tag doc-btn" aria-label="Documentation" data-i18n="btn-doc">Documentation</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="project-card" data-project="relay-server-api" role="listitem">
+                        <div class="card-inner">
+                            <h3>Relay Server <sup>API</sup></h3>
+                            <p data-i18n="proj-relayapi-desc">Relay Server API Documentation.</p>
+                            <div class="card-footer">
+                                <button class="tech-tag doc-btn" aria-label="Documentation" data-i18n="btn-doc">Documentation</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
         </div>
 
-        <canvas id="Canvas" aria-hidden="true"></canvas>
-        <div class="Background" aria-hidden="true"></div>
-        <div class="scanlines" aria-hidden="true"></div>
-        <div class="vignette" aria-hidden="true"></div>
-        <div class="static" id="staticEl" aria-hidden="true"></div>
-
-        <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-content">
-                <h1 id="hero-title" class="title">PHIL KLUGE</h1>
-                <p class="subtitle" data-i18n="hero-subtitle">Software Developer</p>
-                <div class="title-line"></div>
-                <button 
-                    class="scroll-indicator" 
-                    onclick="document.querySelector('.projects').scrollIntoView({behavior: 'smooth'})"
-                    aria-label="Scroll to projects section">
-                    <span data-i18n="hero-scroll">▼ PROJECTS ▼</span>
-                </button>
-            </div>
-        </section>
-
-        <section class="projects" id="projects" aria-labelledby="projects-title">
-            <h2 id="projects-title" class="section-title" data-i18n="projects-title">PROJECTS</h2>
+        <section class="projects" id="collaborations" aria-labelledby="collaborations-title">
+            <h2 id="collaborations-title" class="section-title" data-i18n="collab-title">COLLABORATIONS</h2>
             <div class="projects-grid" role="list">
-                
-                <article class="project-card" data-project="fuel-tracker-II" role="listitem">
-                    <div class="card-glow"></div>
+                <article class="project-card" data-project="Glutgeboren" role="listitem">
                     <div class="card-inner">
-                        <h3>Fuel Tracker II</h3>
-                        <p data-i18n="proj-fuel-desc">An Android app that shows all of your car's stats.</p>
+                        <h3>Glutgeboren</h3>
+                        <p data-i18n="collab-proj-desc">The multiplayer of Julian Rohde's dungeon crawler runs on my Relay Server API.</p>
                         <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about Fuel Tracker" data-i18n="btn-more">More</button>
-                            <button class="tech-tag store-btn" data-link="https://play.google.com/store/apps/details?id=com.philkluge.fueltrackerii" data-i18n="btn-playstore">PlayStore</button>
-                            </div>
-                    </div>
-                </article>
-
-                <article class="project-card" data-project="if-games" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>If Games</h3>
-                        <p data-i18n="proj-ifgames-desc">A Game launcher that puts all of ur games into one app.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about If Games" data-i18n="btn-more">More</button>
-                            <!--<button class="tech-tag github-btn" data-i18n="btn-github">GitHub</button>-->
+                            <button class="tech-tag more-btn" aria-label="More information about Glutgeboren" data-i18n="btn-more">More</button>
+                            <a href="https://julianrohde.com/" class="link-btn" target="_blank" rel="noopener noreferrer">julianrohde.com</a>
                         </div>
                     </div>
                 </article>
-
-                <article class="project-card" data-project="MKDD-Ultimate" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>MKDD Ultimate!!</h3>
-                        <p data-i18n="proj-mkdd-desc">A mod for Mario Kart Double Dash!!</p>
-                        <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about MKDD Ultimate" data-i18n="btn-more">More</button>
-                            </div>
-                    </div>
-                </article>
-<!--
-                <article class="project-card" data-project="tfc" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>TFC</h3>
-                        <p data-i18n="proj-cfc-desc">A Tool that can be used to make data for trotec laser cutters.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about CFC" data-i18n="btn-more">More</button>
-                            <button class="tech-tag github-btn" data-i18n="btn-github">GitHub</button>
-                        </div>
-                    </div>
-                </article>
--->
-                <article class="project-card" data-project="eti" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>ETI</h3>
-                        <p data-i18n="proj-eti-desc">Replaces Edge with the dead Internet Explorer.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about ETI" data-i18n="btn-more">More</button>
-                            <button class="tech-tag github-btn" data-i18n="btn-github">GitHub</button>
-                        </div>
-                    </div>
-                </article>
-<!--
-                <article class="project-card" data-project="non-stop-pop-fm" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>Non Stop Pop <sup>FM</sup></h3>
-                        <p data-i18n="proj-nspf-desc">GTA V Non-Stop-Pop FM, with your own music.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag more-btn" aria-label="More information about ETI" data-i18n="btn-more">More</button>
-                            <button class="tech-tag github-btn" data-i18n="btn-github">GitHub</button>
-                        </div>
-                    </div>
-                </article>
--->
-                <article class="project-card" data-project="if-games-api" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>If Games <sup>API</sup></h3>
-                        <p data-i18n="proj-ifgamesapi-desc">If Games API Documentation.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag doc-btn" aria-label="Documentation" data-i18n="btn-doc">Documentation</button>
-                        </div>
-                    </div>
-                </article>
-
-                <article class="project-card" data-project="relay-server-api" role="listitem">
-                    <div class="card-glow"></div>
-                    <div class="card-inner">
-                        <h3>Relay Server <sup>API</sup></h3>
-                        <p data-i18n="proj-relayapi-desc">Relay Server API Documentation.</p>
-                        <div class="card-footer">
-                            <button class="tech-tag doc-btn" aria-label="Documentation" data-i18n="btn-doc">Documentation</button>
-                        </div>
-                    </div>
-                </article>
-
             </div>
         </section>
 
-        <section class="projects" id="featured" aria-labelledby="projects-title">
-            <h2 id="projects-title" class="section-title" data-i18n="fetured-title">FEATURED</h2>
+        <section class="projects" id="featured" aria-labelledby="featured-title">
+            <h2 id="featured-title" class="section-title" data-i18n="featured-title">FEATURED</h2>
             <p class="subtitle">Foxy9000</p>
             <div class="projects-grid" role="list">
-                
                 <article class="project-card" data-project="SMW-beyond-dinosaur-land" role="listitem">
-                    <div class="card-glow"></div>
                     <div class="card-inner">
                         <h3>SMW Beyond Dinosaur Land</h3>
-                        <p data-i18n="fet-proj-smw-bdl-desc">Is a Super mario world Mod by Foxy9000</p>
+                        <p data-i18n="fet-proj-smw-bdl-desc">A Super Mario World mod by Foxy9000</p>
                         <div class="card-footer">
-                            <!--<button class="tech-tag more-btn" aria-label="More information about SMW beyond dinosaur land" data-i18n="btn-more">More</button>-->
-                            <a href="https://smwc.me/u/48201" class="download-btn" role="button" aria-label="More information about SMW with Levels from SMB 3">7% - Progress</a>
+                            <a href="https://smwc.me/u/48201" class="link-btn" target="_blank" rel="noopener noreferrer" data-i18n="fet-proj-smw-bdl-progress">7% - Progress</a>
                         </div>
                     </div>
                 </article>
 
                 <article class="project-card" data-project="SMW-W-SMW3" role="listitem">
-                    <div class="card-glow"></div>
                         <div class="card-inner">
                             <h3>SMW with Levels from SMB 3</h3>
-                            <p data-i18n="fet-proj-smw-smb3-desc">Is a SMW mod by Foxy9000 that transfers all SMB3 levels to SMW</p>
+                            <p data-i18n="fet-proj-smw-smb3-desc">A SMW mod by Foxy9000 that brings all SMB3 levels to SMW</p>
                         <div class="card-footer">
-                            <a href="https://smwc.me/s/33649" class="download-btn" role="button" aria-label="More information about SMW with Levels from SMB 3" data-i18n="btn-more">More</a>
+                            <a href="https://smwc.me/s/33649" class="link-btn" target="_blank" rel="noopener noreferrer" data-i18n="btn-more">More</a>
                         </div>
                     </div>
                 </article>
+            </div>
+        </section>
+
+        <section class="projects" id="about" aria-labelledby="about-title">
+            <h2 id="about-title" class="section-title" data-i18n="about-title">ABOUT</h2>
+            <div class="about-grid">
+                <p class="about-text" data-i18n="about-text">Hey I'm Phil or T.E.D.D, a software developer who likes building Android apps, Windows tools & game mods.</p>
+                <div class="code-window">
+                    <div class="code-header">
+                        <span class="code-dots"><i></i><i></i><i></i></span>
+                        <span class="code-file">PhilKluge.cs</span>
+                    </div>
+<pre class="code"><span class="line"><span class="kw">public class</span> <span class="ty">PhilKluge</span></span>
+<span class="line">{</span>
+<span class="line">    <span class="kw">public string</span> Role = <span class="str">"junior developer / consultant"</span>;</span>
+<span class="line">    <span class="kw">public string</span> Education = <span class="str">"Informationstechnischer Assistent"</span>;</span>
+<span class="line">    <span class="kw">public string</span> Apprenticeship = <span class="str">"Fachinformatiker Anwendungsentwicklung"</span>;</span>
+<span class="line"></span>
+<span class="line">    <span class="kw">public string</span>[] Languages =</span>
+<span class="line">    {</span>
+<span class="line">        <span class="str">"C#"</span>, <span class="str">"PowerPC Assembly"</span>, <span class="str">"JavaScript"</span>,</span>
+<span class="line">        <span class="str">"XAML"</span>, <span class="str">"HTML"</span>, <span class="str">"CSS"</span></span>
+<span class="line">    };</span>
+<span class="line"></span>
+<span class="line">    <span class="kw">public string</span>[] Focus =</span>
+<span class="line">    {</span>
+<span class="line">        <span class="str">"Android Apps"</span>, <span class="str">"Windows Apps/Tools"</span>,</span>
+<span class="line">        <span class="str">"Game Mods"</span></span>
+<span class="line">    };</span>
+<span class="line">}</span></pre>
+                </div>
             </div>
         </section>
 

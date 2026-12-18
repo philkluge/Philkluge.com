@@ -4,20 +4,21 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="icon" type="image/png" href="/SRC/PK Logo.png">
+        <link rel="stylesheet" href="/SRC/fonts/fonts.css">
         <title data-i18n="imprint-page-title"></title>
         <style>
             body {
-                background-color: #0a0a0a;
-                color: #ddd;
+                background-color: #0a0d0c;
+                color: #dbe2de;
                 font-family: 'Share Tech Mono', monospace;
                 margin: 0;
-                padding: 40px 20px;
+                padding: 72px 20px 40px;
                 box-sizing: border-box;
                 ;
             }
             .legal-card {
-                background: #121212;
-                border: 1px solid #333;
+                background: #121614;
+                border: 1px solid #2c3430;
                 padding: 40px;
                 border-radius: 12px;
                 max-width: 1100px;
@@ -27,14 +28,14 @@
             }
             .top-bar {
                 display: flex;
-                justify-content: space-between;
+                justify-content: flex-end;
                 align-items: center;
                 margin-bottom: 30px;
             }
             #lang-select {
-                background: #1a1a1a;
+                background: #1a1f1c;
                 color: #fff;
-                border: 1px solid #444;
+                border: 1px solid #3c4640;
                 padding: 10px 14px;
                 border-radius: 6px;
                 font-family: 'Share Tech Mono', monospace;
@@ -43,7 +44,7 @@
                 min-height: 44px;
             }
             #lang-select:focus {
-                outline: 1px solid #00d4ff;
+                outline: 1px solid #6fd3a5;
             }
             h1 {
                 color: #fff;
@@ -60,15 +61,15 @@
                 margin-top: 40px;
                 margin-bottom: 12px;
                 padding-bottom: 6px;
-                border-bottom: 1px solid #333;
+                border-bottom: 1px solid #2c3430;
             }
-            p { line-height: 1.7; color: #ccc; }
+            p { line-height: 1.7; color: #c9d1cc; }
             strong { color: #fff; }
-            a { color: #00d4ff; text-decoration: none; word-break: break-word; }
+            a { color: #6fd3a5; text-decoration: none; word-break: break-word; }
             a:hover { text-decoration: underline; }
-            .back-nav { margin: 0; }
-            .back-btn { color: #888; font-size: 0.85rem; letter-spacing: 1px; }
-            .back-btn:hover { color: #00d4ff; text-decoration: none; }
+            .back-nav { position: fixed; top: 16px; left: 16px; z-index: 100; }
+            .back-btn { display: inline-block; padding: 8px 14px; background: #1a1f1c; border: 1px solid #3c4640; border-radius: 8px; color: #86918b; font-size: 0.85rem; letter-spacing: 1px; }
+            .back-btn:hover { color: #6fd3a5; text-decoration: none; }
 
             @media (max-width: 600px)
             {
@@ -105,12 +106,13 @@
         </style>
     </head>
     <body>
+        <nav class="back-nav">
+            <a href="../../index.html" class="back-btn" data-i18n="btn-back" aria-label="Back to main page"></a>
+        </nav>
+
         <section class="legal-section" aria-labelledby="impressum-title">
             <div class="legal-card">
                 <div class="top-bar">
-                    <nav class="back-nav">
-                        <a href="../../index.html" class="back-btn" data-i18n="btn-back" aria-label="Back to main page"></a>
-                    </nav>
                     <select id="lang-select" aria-label="Language / Sprache">
                         <option value="en">🇬🇧 EN</option>
                         <option value="de">🇩🇪 DE</option>
@@ -164,7 +166,10 @@
                 if (langSelect) {
                     langSelect.addEventListener('change', async (e) => {
                         const selectedLang = e.target.value;
-                        localStorage.setItem('selectedLang', selectedLang);
+                        // Nur speichern, wenn der Speicher-Hinweis nicht abgelehnt wurde (wie in /SRC/ui.js)
+                        if (localStorage.getItem('cookieConsent') !== 'declined') {
+                            localStorage.setItem('selectedLang', selectedLang);
+                        }
                         document.documentElement.lang = selectedLang;
                         await applyTranslations(selectedLang);
                     });

@@ -1,0 +1,206 @@
+<!-- V.1.0 -->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Glutgeboren – a dungeon crawler by Julian Rohde. Real-time multiplayer powered by Phil Kluge's Relay Server API.">
+        <meta name="author" content="Phil Kluge">
+        <meta name="theme-color" content="#000000">
+
+        <title>Glutgeboren</title>
+
+        <!-- Vorschau beim Teilen des Links (Discord, WhatsApp, X, ...) -->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Phil Kluge">
+        <meta property="og:title" content="Glutgeboren">
+        <meta property="og:description" content="A dungeon crawler by Julian Rohde – real-time multiplayer powered by Phil Kluge's Relay Server API.">
+        <meta property="og:url" content="https://philkluge.com/projects/Glutgeboren/">
+        <meta property="og:image" content="https://philkluge.com/projects/Glutgeboren/og-image.jpg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+
+        <link rel="icon" type="image/png" href="/SRC/PK Logo.png">
+        <link rel="stylesheet" href="/SRC/fonts/fonts.css">
+        <link rel="stylesheet" href="/SRC/ui.css">
+        <script>
+            // Gespeichertes Theme laden (Standard: Modern Dark). Umschalten passiert auf der Hauptseite
+            window.ACTIVE_THEME = localStorage.getItem('selectedTheme') === 'Modern Light' ? 'Modern Light' : 'Modern Dark';
+            document.write('<link id="theme-css" rel="stylesheet" href="/Themes/' + window.ACTIVE_THEME + '/index.css">');
+            document.write('<script src="/Themes/' + window.ACTIVE_THEME + '/index.js"><' + '/script>');
+        </script>
+
+        <!-- Nur für diese Seite: Logo-Schriftzug, Videos und Link-Buttons -->
+        <style>
+            .glut-logo {
+                display: block;
+                width: min(520px, 100%);
+                height: auto;
+                margin: 0 auto;
+            }
+
+            /* Kopfbereich nicht so hoch wie auf den anderen Projektseiten, das Video folgt direkt */
+            .project-header {
+                min-height: 0;
+            }
+
+            /* Screenshots haben verschiedene Formate - alle gleich hoch anzeigen */
+            .shots-grid img {
+                aspect-ratio: 16 / 10;
+                object-fit: cover;
+            }
+
+            .header-links {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 24px;
+            }
+
+            .hero-video {
+                max-width: 1100px;
+                margin: 0 auto;
+                padding: 0 20px;
+            }
+
+            .video-item {
+                cursor: default;
+            }
+
+            .video-item video {
+                display: block;
+                width: 100%;
+                height: auto;
+            }
+
+            .videos-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .relay-text {
+                max-width: 700px;
+                margin: 0 auto 32px;
+                padding: 0 20px;
+                text-align: center;
+                font-size: 1rem;
+                line-height: 1.75;
+                color: var(--text-dim);
+            }
+
+            .relay-text strong {
+                color: var(--text);
+            }
+
+            @media (max-width: 640px) {
+                .videos-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="Background" aria-hidden="true"></div>
+
+        <nav class="back-nav">
+            <a href="../../index.html" class="back-btn" aria-label="Back to main page">← BACK TO MAIN</a>
+        </nav>
+
+        <section class="project-header" aria-labelledby="project-title">
+            <div class="header-content">
+                <h1 id="project-title">
+                    <img src="logo.png" alt="Glutgeboren" class="glut-logo" width="1604" height="465">
+                </h1>
+                <p class="project-tagline">Dungeon crawler by Julian Rohde · Multiplayer powered by my Relay Server API</p>
+                <p class="project-description">
+                    Fight through burning dungeons, survive raid waves and take on huge bosses – alone or together with your friends.
+                    Every other player you see in the game is synchronized live through my Relay Server API.
+                </p>
+                <div class="header-links">
+                    <a href="https://julianrohde.com/" class="link-btn" target="_blank" rel="noopener noreferrer">julianrohde.com</a>
+                    <a href="../relay-server-api/index.html" class="link-btn">Relay Server API</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sternenhof: kurzes Video, das sich nahtlos wiederholt -->
+        <div class="hero-video">
+            <div class="screenshot-item video-item">
+                <video src="videos/sternenhof.mp4" poster="videos/sternenhof-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Glutgeboren – players meeting in the Sternenhof"></video>
+            </div>
+        </div>
+
+        <section aria-labelledby="multiplayer-title">
+            <h2 id="multiplayer-title" class="section-title">MULTIPLAYER</h2>
+            <p class="relay-text">
+                Glutgeboren's multiplayer runs <strong>entirely through my Relay Server API</strong>.
+                Players meet in password-protected rooms, and every change is pushed to everyone in the room instantly over WebSockets –
+                that is what keeps the hub, the group fights and the raids smooth for every player.
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Real-time</h3>
+                    <p>Updates reach all players in the room instantly over a WebSocket connection.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Private rooms</h3>
+                    <p>Every group plays in its own password-protected room.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Up to 50 players</h3>
+                    <p>One room holds up to 50 connections at the same time.</p>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="gameplay-title">
+            <h2 id="gameplay-title" class="section-title">GAMEPLAY</h2>
+            <div class="screenshots-grid videos-grid">
+                <div class="screenshot-item video-item">
+                    <video src="videos/hub.mp4" poster="videos/hub-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Glutgeboren – group in the hub"></video>
+                    <div class="screenshot-overlay"><span>Hub – the whole group together</span></div>
+                </div>
+                <div class="screenshot-item video-item">
+                    <video src="videos/raid.mp4" poster="videos/raid-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Glutgeboren – raid waves with five players"></video>
+                    <div class="screenshot-overlay"><span>Raid – five players against the waves</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="screenshots-title">
+            <h2 id="screenshots-title" class="section-title">SCREENSHOTS</h2>
+            <div class="screenshots-grid shots-grid">
+                <div class="screenshot-item">
+                    <img src="screenshots/hub_tor.png" alt="Glutgeboren – the gate to the dungeon" loading="lazy">
+                    <div class="screenshot-overlay"><span>The Gate</span></div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="screenshots/hub_arsenal.png" alt="Glutgeboren – the arsenal" loading="lazy">
+                    <div class="screenshot-overlay"><span>Arsenal</span></div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="screenshots/hub_aschegarten.png" alt="Glutgeboren – the ash garden" loading="lazy">
+                    <div class="screenshot-overlay"><span>Ash Garden</span></div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="screenshots/hub_uebungshof_1.png" alt="Glutgeboren – training yard in multiplayer" loading="lazy">
+                    <div class="screenshot-overlay"><span>Training Yard</span></div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="screenshots/raid_wellen_1.png" alt="Glutgeboren – raid with five players" loading="lazy">
+                    <div class="screenshot-overlay"><span>Raid</span></div>
+                </div>
+                <div class="screenshot-item">
+                    <img src="screenshots/boss_1_ignarok_kampf.png" alt="Glutgeboren – boss fight against Ignarok" loading="lazy">
+                    <div class="screenshot-overlay"><span>Boss – Ignarok</span></div>
+                </div>
+            </div>
+        </section>
+
+        <div id="footer-placeholder"></div>
+        <div id="cookie-banner-placeholder"></div>
+        <script src="/SRC/ui.js"></script>
+    </body>
+</html>

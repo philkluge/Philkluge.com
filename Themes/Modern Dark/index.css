@@ -1,16 +1,16 @@
-/*V.2.0 Modern Dark*/
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap');
+/*V.3.0 Modern Dark*/
+/* Schriften (Geist, Geist Mono) kommen aus /SRC/fonts/fonts.css, das jede Seite im <head> lädt */
 
 :root {
-    --bg:            #0a0b0e;
-    --bg-card:       rgba(20, 22, 27, 0.72);
-    --bg-card-hover: rgba(26, 29, 35, 0.85);
-    --text:          #e8eaed;
-    --text-dim:      #8b9099;
-    --text-faint:    #5a5f68;
+    --bg:            #090c0b;
+    --bg-card:       rgba(18, 24, 21, 0.72);
+    --bg-card-hover: rgba(23, 31, 27, 0.85);
+    --text:          #e7ece9;
+    --text-dim:      #89958f;
+    --text-faint:    #58635d;
     --border:        rgba(255, 255, 255, 0.07);
     --border-bright: rgba(255, 255, 255, 0.16);
-    --accent:        #7c8cff;
+    --accent:        #5fcf9c;
     --radius:        16px;
     --font-display:  'Geist', 'Segoe UI', sans-serif;
     --font-mono:     'Geist Mono', ui-monospace, monospace;
@@ -39,50 +39,20 @@ a {
     text-decoration: none;
 }
 
-/* ── Elemente aus der index.html, die dieses Theme nicht braucht ── */
+/* Hintergrund */
 
-#Canvas,
-.static,
-.scanlines,
-.vignette,
-.card-glow,
-.title-line,
-.scroll-indicator,
-.hero .subtitle,
-#projects .section-title {
-    display: none;
-}
-
-/* ── Hintergrund ── */
-
-/* Farbschimmer (nutzt das .Background-Element aus der index.html) */
 .Background {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 50% 40% at 15% 0%,   rgba(124, 140, 255, 0.13) 0%, transparent 70%),
-        radial-gradient(ellipse 40% 35% at 90% 10%,  rgba(80, 200, 220, 0.07)  0%, transparent 70%),
-        radial-gradient(ellipse 60% 40% at 50% 110%, rgba(124, 140, 255, 0.06) 0%, transparent 70%);
+        radial-gradient(ellipse 50% 40% at 15% 0%,   rgba(70, 190, 135, 0.12)  0%, transparent 70%),
+        radial-gradient(ellipse 40% 35% at 90% 10%,  rgba(200, 90, 175, 0.06)  0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 50% 110%, rgba(70, 190, 135, 0.06)  0%, transparent 70%);
 }
 
-/* Feines Raster, blendet nach unten aus */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-    background-size: 56px 56px;
-    -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
-    mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
-}
-
-/* ── Topbar (wird in index.js gebaut) ── */
+/* Topbar */
 
 .topbar {
     position: fixed;
@@ -95,7 +65,7 @@ body::before {
     align-items: center;
     gap: 24px;
     padding: 10px 14px 10px 16px;
-    background: rgba(14, 15, 19, 0.6);
+    background: rgba(12, 16, 14, 0.6);
     border: 1px solid var(--border);
     border-radius: 14px;
     -webkit-backdrop-filter: blur(14px);
@@ -114,20 +84,23 @@ body::before {
     border-radius: 7px;
 }
 
-.brand span {
-    color: var(--text-dim);
-    font-weight: 500;
-}
-
-/* Theme-/Sprachauswahl sitzt rechts in der Topbar statt oben rechts fixiert (überschreibt ui.css) */
-#theme-switcher {
-    position: static;
-    margin-left: auto;
-    font-family: var(--font-mono);
+.topbar-nav {
+    display: flex;
     gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-#theme-switcher select {
+.topbar-nav .tech-tag {
+    flex-shrink: 0;
+}
+
+#lang-select {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    cursor: pointer;
     background-color: rgba(255, 255, 255, 0.04);
     color: var(--text-dim);
     border: 1px solid var(--border);
@@ -137,18 +110,54 @@ body::before {
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-#theme-switcher select:hover,
-#theme-switcher select:focus {
+#lang-select:hover,
+#lang-select:focus {
+    outline: none;
     color: var(--text);
     border-color: var(--border-bright);
 }
 
-#theme-switcher option {
-    background: #14161b;
+#lang-select option {
+    background: #121815;
     color: var(--text);
 }
 
-/* ── Erster Bildschirm: Name + Projekte (Wrapper wird in index.js gebaut) ── */
+/* Theme-Button (Sonne / Mond) */
+
+#theme-toggle {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+#theme-toggle:hover,
+#theme-toggle:focus-visible {
+    outline: none;
+    color: var(--text);
+    border-color: var(--border-bright);
+}
+
+#theme-toggle svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Dunkles Theme zeigt die Sonne (Klick = hell) */
+#theme-toggle .icon-moon {
+    display: none;
+}
+
+/* Erster Bildschirm: Name + Projekte */
 
 .first-screen {
     position: relative;
@@ -157,27 +166,21 @@ body::before {
     min-height: 100svh;
     display: flex;
     flex-direction: column;
-    padding: 96px 20px 40px;
-}
-
-.first-screen-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
     justify-content: center;
     gap: 48px;
     width: 100%;
-    max-width: 1160px;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 96px 20px 40px;
 }
 
-.hero,
+.hero {
+    padding: 0;
+    text-align: center;
+}
+
 #projects {
     padding: 0;
-}
-
-.hero-content {
-    text-align: center;
 }
 
 .title {
@@ -185,10 +188,8 @@ body::before {
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.045em;
-    text-transform: none;
-    /* Weiß wird von oben nach unten ganz leicht dunkler */
-    color: #f2f3f5;
-    background: linear-gradient(to bottom, #f6f7f9 0%, #c9cdd3 100%);
+    color: #f2f5f3;
+    background: linear-gradient(to bottom, #f6f8f7 0%, #c3cdc7 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -196,7 +197,7 @@ body::before {
     animation: fadeUp 0.7s ease 0.1s forwards;
 }
 
-/* ── Projektkarten ── */
+/* Projektkarten */
 
 .projects-grid {
     display: grid;
@@ -221,13 +222,13 @@ body::before {
     animation: fadeUp 0.55s ease forwards;
 }
 
-/* Lichtfleck, der der Maus folgt (Position kommt aus index.js) */
+/* Lichtfleck, Position kommt aus index.js */
 .project-card::before {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(360px circle at var(--x, 50%) var(--y, 0%), rgba(124, 140, 255, 0.10), transparent 60%);
+    background: radial-gradient(360px circle at var(--x, 50%) var(--y, 0%), rgba(95, 207, 156, 0.10), transparent 60%);
     opacity: 0;
     transition: opacity 0.3s ease;
 }
@@ -252,7 +253,6 @@ body::before {
 .project-card:nth-child(8) { animation-delay: 0.55s; }
 .project-card:nth-child(9) { animation-delay: 0.60s; }
 
-/* Inhalt der Karte, Buttons immer unten */
 .card-inner {
     position: relative;
     flex: 1;
@@ -287,7 +287,7 @@ body::before {
 }
 
 .tech-tag,
-#featured .download-btn {
+.link-btn {
     display: inline-block;
     width: auto;
     background: rgba(255, 255, 255, 0.04);
@@ -304,30 +304,40 @@ body::before {
 }
 
 .tech-tag:hover,
-#featured .download-btn:hover {
+.link-btn:hover {
     color: var(--text);
     border-color: var(--border-bright);
     background: rgba(255, 255, 255, 0.07);
 }
 
 .tech-tag:focus-visible,
-#featured .download-btn:focus-visible {
+.link-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-/* ── Featured Section ── */
+/* Collaborations, Featured, About */
 
-#featured {
+#collaborations,
+#featured,
+#about {
     position: relative;
     z-index: 1;
-    max-width: 1160px;
-    min-height: 0;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 120px 20px 80px;
 }
 
-#featured .section-title {
+/* scroll-margin, damit die Topbar beim Springen die Überschrift nicht verdeckt */
+#featured,
+#about {
+    padding-top: 40px;
+    scroll-margin-top: 40px;
+}
+
+#collaborations .section-title,
+#featured .section-title,
+#about .section-title {
     margin: 0;
     padding: 0;
     font-size: clamp(1.8rem, 4vw, 2.6rem);
@@ -344,6 +354,12 @@ body::before {
     margin: 6px 0 32px;
 }
 
+#collaborations .section-title,
+#about .section-title {
+    margin-bottom: 32px;
+}
+
+#collaborations .projects-grid,
 #featured .projects-grid {
     grid-template-columns: repeat(2, 1fr);
 }
@@ -354,7 +370,83 @@ body::before {
     opacity: 1;
 }
 
-/* ══════════════════════ Projektseiten (projects/.../index.html) ══════════════════════ */
+/* About: Text links, Code-Fenster rechts */
+
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.about-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+}
+
+.code-window {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.code-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.code-dots {
+    display: flex;
+    gap: 6px;
+}
+
+.code-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border-bright);
+}
+
+.code-file {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+}
+
+.code {
+    margin: 0;
+    padding: 18px 18px 18px 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--text);
+    counter-reset: line;
+}
+
+/* Zeilennummern */
+.code .line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 3em;
+    margin-right: 1em;
+    text-align: right;
+    color: var(--text-faint);
+}
+
+.code .kw  { color: #e08ad0; }
+.code .ty  { color: var(--accent); }
+.code .str { color: #a8dcc0; }
+.code .cm  { color: var(--text-faint); font-style: italic; }
+
+/* Projektseiten */
 
 section {
     position: relative;
@@ -372,10 +464,6 @@ section {
     text-transform: capitalize;
 }
 
-.section-prefix {
-    display: none;
-}
-
 .back-nav {
     position: fixed;
     top: 16px;
@@ -387,7 +475,7 @@ section {
     display: inline-flex;
     align-items: center;
     padding: 9px 16px;
-    background: rgba(14, 15, 19, 0.6);
+    background: rgba(12, 16, 14, 0.6);
     border: 1px solid var(--border);
     border-radius: 10px;
     -webkit-backdrop-filter: blur(14px);
@@ -433,9 +521,8 @@ section {
     line-height: 1.05;
     letter-spacing: -0.04em;
     margin-bottom: 12px;
-    /* gleicher dezenter Verlauf wie beim Namen auf der Startseite */
-    color: #f2f3f5;
-    background: linear-gradient(to bottom, #f6f7f9 0%, #c9cdd3 100%);
+    color: #f2f5f3;
+    background: linear-gradient(to bottom, #f6f8f7 0%, #c3cdc7 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -447,10 +534,6 @@ section {
     letter-spacing: 0.1em;
     color: var(--text-dim);
     margin-bottom: 20px;
-}
-
-.header-divider {
-    display: none;
 }
 
 .project-description {
@@ -561,7 +644,7 @@ section {
     background: var(--text);
     border: 1px solid var(--text);
     border-radius: 10px;
-    color: #111318;
+    color: #101513;
     text-align: center;
     font-size: 0.85rem;
     font-weight: 600;
@@ -678,7 +761,7 @@ section {
     text-underline-offset: 3px;
 }
 
-/* Screenshot-Popup (wird in index.js gebaut) */
+/* Screenshot-Popup */
 
 .screenshot-modal {
     display: none;
@@ -687,7 +770,7 @@ section {
     z-index: 1000;
     align-items: center;
     justify-content: center;
-    background: rgba(6, 7, 9, 0.9);
+    background: rgba(5, 8, 7, 0.9);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
 }
@@ -725,7 +808,7 @@ section {
     color: var(--text);
 }
 
-/* ── Footer (kommt aus /SRC/footer.html) ── */
+/* Footer */
 
 .footer {
     position: relative;
@@ -762,15 +845,13 @@ section {
     margin-bottom: 4px;
 }
 
-/* ── Animationen ── */
-
-/* nutzt "translate" statt "transform", damit der Hover-Effekt der Karten nicht blockiert wird */
+/* "translate" statt "transform", sonst blockiert die Animation den Hover-Effekt der Karten */
 @keyframes fadeUp {
     from { opacity: 0; translate: 0 12px; }
     to   { opacity: 1; translate: 0 0; }
 }
 
-/* ── Responsive ── */
+/* Handy / Tablet */
 
 @media (max-width: 900px) {
     .projects-grid {
@@ -779,11 +860,12 @@ section {
 }
 
 @media (max-width: 640px) {
-    .first-screen-main {
+    .first-screen {
         gap: 32px;
     }
 
     .projects-grid,
+    #collaborations .projects-grid,
     #featured .projects-grid {
         grid-template-columns: 1fr;
     }
@@ -792,15 +874,54 @@ section {
         min-height: 0;
     }
 
-    #featured {
+    #collaborations {
         padding-top: 80px;
     }
-}
 
-/* Auf sehr schmalen Handys nur das Logo, damit die Auswahlfelder Platz haben */
-@media (max-width: 380px) {
-    .brand span {
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .about-text {
+        font-size: 1rem;
+    }
+
+    /* Code-Fenster ohne Zeilennummern, damit es auf das Handy passt */
+    .code {
+        padding: 16px 12px;
+        font-size: 0.66rem;
+    }
+
+    .code .line::before {
         display: none;
+    }
+
+    /* Topbar zweizeilig: oben Logo + Sprache, darunter die Buttons */
+    .topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .topbar-nav {
+        order: 3;
+        width: 100%;
+    }
+
+    .topbar-nav .tech-tag {
+        flex: 1;
+        padding: 6px 2px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .first-screen {
+        padding-top: 124px;
+    }
+
+    #featured,
+    #about {
+        scroll-margin-top: 80px;
     }
 }
 

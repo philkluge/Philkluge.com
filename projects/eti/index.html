@@ -10,43 +10,33 @@
 
         <title>ETI</title>
 
+        <!-- Vorschau beim Teilen des Links (Discord, WhatsApp, X, ...) -->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Phil Kluge">
+        <meta property="og:title" content="ETI">
+        <meta property="og:description" content="Replaces Edge with the dead Internet Explorer.">
+        <meta property="og:url" content="https://philkluge.com/projects/eti/">
+        <meta property="og:image" content="https://philkluge.com/projects/eti/og-image.png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+
         <link rel="icon" type="image/png" href="/SRC/PK Logo.png">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="/SRC/fonts/fonts.css">
         <link rel="stylesheet" href="/SRC/ui.css">
 
         <script>
-            window.THEMES = 
-            [
-                { id: "artemis-ii",         name: "Artemis II",         folder: "Artemis II" },
-                { id: "modern-dark",        name: "Modern Dark",        folder: "Modern Dark" },
-                { id: "stranger-things",    name: "Stranger Things",    folder: "Stranger Things" },
-                { id: "halloween",          name: "Halloween",          folder: "Halloween" }
-            ];
-
-            window.DEFAULT_THEME_ID = "modern-dark";
-            (function () 
-            {
-                var theme = window.THEMES.find(function (t) { return t.id === localStorage.getItem("selectedTheme"); })
-                    || window.THEMES.find(function (t) { return t.id === window.DEFAULT_THEME_ID; });
-                window.ACTIVE_THEME = theme;
-            
-                document.write('<link rel="stylesheet" href="/Themes/' + encodeURI(theme.folder) + '/index.css">');
-                document.write('<script src="/Themes/' + encodeURI(theme.folder) + '/index.js"><' + '/script>');
-            })();
+            // Gespeichertes Theme laden (Standard: Modern Dark). Umschalten passiert auf der Hauptseite
+            window.ACTIVE_THEME = localStorage.getItem('selectedTheme') === 'Modern Light' ? 'Modern Light' : 'Modern Dark';
+            document.write('<link id="theme-css" rel="stylesheet" href="/Themes/' + window.ACTIVE_THEME + '/index.css">');
+            document.write('<script src="/Themes/' + window.ACTIVE_THEME + '/index.js"><' + '/script>');
         </script>
     </head>
     <body>
-        <!-- Effects -->
-        <canvas id="Canvas" aria-hidden="true"></canvas>
         <div class="Background" aria-hidden="true"></div>
-        <div class="scanlines" aria-hidden="true"></div>
-        <div class="vignette" aria-hidden="true"></div>
-        <div class="static" id="staticEl" aria-hidden="true"></div>
 
         <nav class="back-nav">
-            <a href="../../index.html#projects" class="back-btn" aria-label="Back to main page">← BACK TO MAIN</a>
+            <a href="../../index.html" class="back-btn" aria-label="Back to main page">← BACK TO MAIN</a>
         </nav>
 
         <section class="project-header" aria-labelledby="project-title">
@@ -56,7 +46,6 @@
                 </div>
                 <h1 id="project-title" class="project-title">Edge to Internet-Explorer</h1>
                 <p class="project-tagline">Windows app</p>
-                <div class="header-divider"></div>
                 <p class="project-description">
                     ETI is a tool that brings back the Internbet Explorer, which was shut down on June 15, 2022.
                 </p>
@@ -65,7 +54,7 @@
 
         <section class="download-section" aria-labelledby="download-title">
             <h2 id="download-title" class="section-title">
-                <span class="section-prefix"></span>DOWNLOAD
+                DOWNLOAD
             </h2>
             <div class="download-container">
 
@@ -82,7 +71,7 @@
 
         <section class="requirements-section" aria-labelledby="requirements-title">
             <h2 id="requirements-title" class="section-title">
-                <span class="section-prefix"></span>REQUIREMENTS
+                REQUIREMENTS
             </h2>
             <div class="requirements-container">
                 <div class="requirements-col">
