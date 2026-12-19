@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/cffb2503-79b3-408f-9003-eb72d1c4b5b5" width="300" alt="PK Logo" />
+  <img src="https://github.com/user-attachments/assets/1b32b3ad-4eab-4373-b137-23044434de3f" width="300" alt="PK Logo" />
   <br />
   <strong>My Personal portfolio website</strong>
   <br /><br />
