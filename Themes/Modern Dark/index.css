@@ -2,7 +2,7 @@
 /* Schriften (Geist, Geist Mono) kommen aus /SRC/fonts/fonts.css, das jede Seite im <head> lädt */
 
 :root {
-    --bg:            #090c0b;
+    --bg:            #0a0d0c;
     --bg-card:       rgba(18, 24, 21, 0.72);
     --bg-card-hover: rgba(23, 31, 27, 0.85);
     --text:          #e7ece9;
@@ -46,10 +46,7 @@ a {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background:
-        radial-gradient(ellipse 50% 40% at 15% 0%,   rgba(70, 190, 135, 0.12)  0%, transparent 70%),
-        radial-gradient(ellipse 40% 35% at 90% 10%,  rgba(200, 90, 175, 0.06)  0%, transparent 70%),
-        radial-gradient(ellipse 60% 40% at 50% 110%, rgba(70, 190, 135, 0.06)  0%, transparent 70%);
+    background: var(--bg);
 }
 
 /* Topbar */
@@ -188,11 +185,7 @@ a {
     font-weight: 800;
     line-height: 1;
     letter-spacing: -0.045em;
-    color: #f2f5f3;
-    background: linear-gradient(to bottom, #f6f8f7 0%, #c3cdc7 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #ffffff;
     opacity: 0;
     animation: fadeUp 0.7s ease 0.1s forwards;
 }
@@ -862,6 +855,7 @@ section {
 @media (max-width: 640px) {
     .first-screen {
         gap: 32px;
+        padding-top: 140px;
     }
 
     .projects-grid,
@@ -897,26 +891,9 @@ section {
         display: none;
     }
 
-    /* Topbar zweizeilig: oben Logo + Sprache, darunter die Buttons */
-    .topbar {
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
+    /* Auf dem Handy keine Buttons in der Topbar, nur Logo, Sprache und Theme */
     .topbar-nav {
-        order: 3;
-        width: 100%;
-    }
-
-    .topbar-nav .tech-tag {
-        flex: 1;
-        padding: 6px 2px;
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    .first-screen {
-        padding-top: 124px;
+        display: none;
     }
 
     #featured,
